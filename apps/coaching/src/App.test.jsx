@@ -1,0 +1,234 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { expect, it, vi } from 'vitest'
+import { track } from '@vercel/analytics'
+import { sanitizeAnalyticsEvent } from './analytics.js'
+import App from './App.jsx'
+
+vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
+vi.mock('./supabase.js', () => ({ bookingConfig: () => null }))
+
+function renderRoute(path) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+it.each([
+  ['/', /your career,\s*with a plan\./i],
+  ['/about', 'About'],
+  ['/book', 'Book an intro chat'],
+  ['/missing', 'Page not found'],
+])('renders the heading for %s', (path, name) => {
+  renderRoute(path)
+  expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument()
+  if (path === '/book') {
+    expect(screen.getByText(/form isn't open yet/)).toBeInTheDocument()
+  }
+  if (path === '/missing') {
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
+  }
+})
+
+it('links every booking control to the booking page', () => {
+  renderRoute('/')
+  const links = screen.getAllByRole('link', { name: 'Book an intro chat' })
+  expect(links).toHaveLength(3)
+  for (const link of links) {
+    expect(link).toHaveAttribute('href', '/book')
+  }
+  fireEvent.click(links[1])
+  expect(screen.getByRole('heading', { level: 1, name: 'Book an intro chat' })).toBeInTheDocument()
+})
+
+it('links to and focuses the home section from another route', () => {
+  renderRoute('/about')
+  const nav = screen.getByRole('navigation', { name: 'Primary' })
+  const link = within(nav).getByRole('link', { name: 'How it works' })
+  expect(link).toHaveAttribute('href', '/#how-it-works')
+  fireEvent.click(link)
+  expect(screen.getByRole('region', { name: 'How it works' })).toHaveFocus()
+})
+
+it('shows the footer copy and navigation', () => {
+  renderRoute('/')
+  const footer = within(screen.getByRole('contentinfo'))
+  expect(footer.getByText("Independent coaching. Company names and logos belong to their owners and don't imply endorsement.")).toBeInTheDocument()
+  expect(footer.getByText('© 2026 AS')).toBeInTheDocument()
+  expect(footer.getByRole('link', { name: 'AS home' })).toHaveAttribute('href', '/')
+  expect(footer.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about')
+  expect(footer.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/#how-it-works')
+  expect(footer.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
+})
+
+it('opens the mobile menu and restores focus when dismissed with Escape', () => {
+  renderRoute('/')
+  const button = screen.getByRole('button', { name: 'Menu' })
+  expect(button).toHaveAttribute('aria-expanded', 'false')
+  fireEvent.click(button)
+  expect(button).toHaveAttribute('aria-expanded', 'true')
+  fireEvent.keyDown(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'About' }), { key: 'Escape' })
+  expect(button).toHaveAttribute('aria-expanded', 'false')
+  expect(button).toHaveFocus()
+})
+
+const founderNote = "I played D1 soccer at Monmouth, then went through internship and new-grad recruiting myself. Since then, I've been helping others make the same jump."
+
+it('renders the home sections with the approved copy and logos in order', () => {
+  renderRoute('/')
+  const main = within(screen.getByRole('main'))
+  expect(main.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
+    'Who this is for', 'What you get', 'A note from Alejandro', 'How it works',
+    "Ready to talk about what's next?",
+  ])
+  for (const copy of [
+    "1:1 career coaching for anyone serious about what's next.",
+    'Getting ready for life after sport.',
+    'Going after internships and first offers.',
+    'Professionals looking for their next step.',
+    'One-on-one coaching on direction, networking, interviews, and personal brand.',
+    'Internships and early-career programs, coming soon.',
+    founderNote,
+    'Alejandro Suarez',
+  ]) {
+    expect(main.getByText(copy)).toBeInTheDocument()
+  }
+  const logos = within(main.getByRole('list', { name: 'Offers & Interviews' })).getAllByRole('img')
+  expect(logos.map(({ alt }) => alt)).toEqual([
+    'Capital One', 'Chase', 'Mastercard', 'Truist', 'Bristol Myers Squibb', 'Church & Dwight',
+    "L'Oréal", 'Estée Lauder', 'Michael Kors', "Macy's", 'Tangle Teezer',
+  ])
+  const portrait = main.getByRole('img', { name: 'Portrait of Alejandro Suarez' })
+  expect(portrait).toHaveAttribute('loading', 'lazy')
+  expect(portrait).toHaveAttribute('src', '/photos/headshot.jpg')
+  expect(portrait.previousElementSibling).toHaveAttribute('srcset', '/photos/headshot.webp')
+
+  const steps = within(main.getByRole('region', { name: 'How it works' }))
+  expect(steps.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent))
+    .toEqual(['Book an intro chat', 'Review', 'Intro chat'])
+  expect(steps.getByText(/sign in with an email link.*LinkedIn URL/)).toBeInTheDocument()
+  expect(steps.getByText(/reaches out on LinkedIn with a calendar link/)).toBeInTheDocument()
+  expect(steps.getByText(/leave with a plan for what's next/)).toBeInTheDocument()
+})
+
+it('renders the founder story and action photo on About', () => {
+  renderRoute('/about')
+  expect(screen.getByText(founderNote)).toBeInTheDocument()
+  const main = within(screen.getByRole('main'))
+  const photo = main.getByRole('img', { name: /Alejandro Suarez.*Monmouth kit/ })
+  expect(photo).toHaveAttribute('src', '/photos/action-monmouth.jpg')
+  expect(photo.previousElementSibling).toHaveAttribute('srcset', '/photos/action-monmouth.webp')
+  expect(main.getByRole('link', { name: 'Book an intro chat' })).toHaveAttribute('href', '/book')
+})
+
+it('renders the privacy copy and deletion contact link', () => {
+  renderRoute('/privacy')
+  expect(screen.getByRole('heading', { level: 1, name: 'Privacy' })).toBeInTheDocument()
+  expect(screen.getByText(/name, email, LinkedIn URL, and notes/)).toBeInTheDocument()
+  expect(screen.getByText(/only to review.*never sold or shared for marketing/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'toprostr@gmail.com' })).toHaveAttribute('href', 'mailto:toprostr@gmail.com')
+})
+
+it('closes the mobile menu after navigating', () => {
+  renderRoute('/')
+  const button = screen.getByRole('button', { name: 'Menu' })
+  fireEvent.click(button)
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'About' }))
+  expect(button).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByRole('heading', { name: 'About', level: 1 })).toBeInTheDocument()
+})
+
+it.each([
+  ['/', 'AS | Career Coaching', /one-on-one career coaching/i],
+  ['/about', 'About | AS Career Coaching', /meet alejandro suarez/i],
+  ['/book', 'Book an intro chat | AS Career Coaching', /request an intro chat/i],
+  ['/privacy', 'Privacy | AS Career Coaching', /uses the information you share/i],
+  ['/auth/callback', 'Sign in | AS Career Coaching', /continue signing in/i],
+  ['/missing', 'Page not found | AS Career Coaching', /could not be found/i],
+])('sets title and share metadata for %s', (path, title, description) => {
+  renderRoute(path)
+  const meta = (selector) => document.querySelector(`meta[${selector}]`).content
+  expect(document.title).toBe(title)
+  expect(meta('name="description"')).toMatch(description)
+  expect(meta('property="og:title"')).toBe(title)
+  expect(meta('property="og:description"')).toMatch(description)
+  expect(meta('name="twitter:title"')).toBe(title)
+  expect(meta('name="twitter:description"')).toMatch(description)
+  expect(meta('name="twitter:card"')).toBe('summary_large_image')
+  expect(meta('property="og:image"')).toMatch(/\/og-image\.png$/)
+  expect(meta('property="og:image:width"')).toBe('1200')
+  expect(meta('property="og:image:height"')).toBe('630')
+})
+
+it('updates metadata and moves focus to main on client navigation', () => {
+  vi.stubEnv('VITE_SITE_URL', 'https://coaching.example/')
+  try {
+    renderRoute('/')
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://coaching.example/')
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'About' }))
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(document.title).toBe('About | AS Career Coaching')
+    expect(document.querySelectorAll('meta[name="description"]')).toHaveLength(1)
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://coaching.example/about')
+    expect(document.querySelector('meta[property="og:url"]').content).toBe('https://coaching.example/about')
+    expect(document.querySelector('meta[property="og:image"]').content).toBe('https://coaching.example/og-image.png')
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
+it('uses the production origin for canonical and share URLs by default', () => {
+  vi.stubEnv('VITE_SITE_URL', undefined)
+  try {
+    renderRoute('/about')
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://toprostr.com/about')
+    expect(document.querySelector('meta[property="og:url"]').content).toBe('https://toprostr.com/about')
+    expect(document.querySelector('meta[property="og:image"]').content).toBe('https://toprostr.com/og-image.png')
+    expect(document.querySelector('meta[name="twitter:image"]').content).toBe('https://toprostr.com/og-image.png')
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
+it('offers a skip link first and moves focus to the main landmark', () => {
+  renderRoute('/')
+  const skip = screen.getByRole('link', { name: 'Skip to content' })
+  expect(screen.getAllByRole('link')[0]).toBe(skip)
+  expect(skip).toHaveAttribute('href', '#main-content')
+  fireEvent.click(skip)
+  expect(screen.getByRole('main')).toHaveFocus()
+})
+
+it.each([
+  ['/', 0, 'header'],
+  ['/', 1, 'hero'],
+  ['/', 2, 'closing'],
+  ['/about', 1, 'about'],
+])('tracks the booking link on %s at index %s by location only', (path, index, location) => {
+  track.mockClear()
+  renderRoute(path)
+  fireEvent.click(screen.getAllByRole('link', { name: 'Book an intro chat' })[index])
+  expect(track).toHaveBeenCalledExactlyOnceWith('cta_click', { location })
+})
+
+it('closes the mobile menu when keyboard focus leaves the header', () => {
+  renderRoute('/')
+  const button = screen.getByRole('button', { name: 'Menu' })
+  fireEvent.click(button)
+  const [headerBooking, heroBooking] = screen.getAllByRole('link', { name: 'Book an intro chat' })
+  fireEvent.blur(headerBooking, { relatedTarget: heroBooking })
+  expect(button).toHaveAttribute('aria-expanded', 'false')
+})
+
+it.each([
+  ['/auth/callback?code=example#access_token=example', '/auth/callback'],
+  ['/Book/?email=person@example.com', '/book'],
+  ['/missing/person@example.com', '/404'],
+])('sends a fixed analytics URL for %s', (input, path) => {
+  expect(sanitizeAnalyticsEvent({ type: 'pageview', url: input })).toEqual({
+    type: 'pageview',
+    url: new URL(path, window.location.origin).href,
+  })
+})
