@@ -1,0 +1,71 @@
+name: Coaching CI
+
+# Always report coaching-ci for PRs into develop. A paths filter would
+# leave unrelated PRs waiting if this becomes a required check.
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  coaching-ci:
+    name: coaching-ci
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect coaching app
+        id: coaching
+        run: |
+          if [[ -f apps/coaching/package.json ]]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::apps/coaching not present yet; skipping"
+          fi
+
+      - name: Set up Node.js
+        if: steps.coaching.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          # Omit caching if the lockfile is missing so npm ci reports the error.
+          cache: ${{ hashFiles('apps/coaching/package-lock.json') != '' && 'npm' || '' }}
+          cache-dependency-path: apps/coaching/package-lock.json
+
+      - name: Install dependencies
+        if: steps.coaching.outputs.present == 'true'
+        working-directory: apps/coaching
+        run: npm ci
+
+      - name: Lint
+        if: steps.coaching.outputs.present == 'true'
+        working-directory: apps/coaching
+        run: npm run lint
+
+      - name: Test
+        if: steps.coaching.outputs.present == 'true'
+        working-directory: apps/coaching
+        run: npm test
+
+      - name: Build
+        if: steps.coaching.outputs.present == 'true'
+        working-directory: apps/coaching
+        run: npm run build
+
+  # Re-evaluate auto-merge after CI, including when approval came first.
+  coaching-auto-merge:
+    name: coaching-auto-merge
+    needs: coaching-ci
+    if: github.event_name == 'pull_request' && !cancelled()
+    uses: ./.github/workflows/coaching-auto-merge.yml
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    with:
+      pr-number: ${{ github.event.pull_request.number }}
