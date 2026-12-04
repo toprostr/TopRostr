@@ -7,11 +7,10 @@ import { homeDescription, updatePageHead } from './seo.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 
-function BrandLink({ lockup, children }) {
+function BrandLink({ lockup }) {
   return (
     <Link to="/" className="brand-link" aria-label="TopRostr home">
       <img className="brand-lockup" src={lockup} alt="" />
-      {children}
     </Link>
   )
 }
@@ -72,9 +71,7 @@ function Header() {
   return (
     <header className="site-header" ref={header} onKeyDown={handleKeyDown} onBlur={handleBlur}>
       <div className="container header-content">
-        <BrandLink lockup="/brand/lockup-white-gold.svg">
-          <span className="brand-byline">with Alejandro Suarez</span>
-        </BrandLink>
+        <BrandLink lockup="/brand/lockup-white-gold.svg" />
         <button
           type="button"
           className="menu-button"
@@ -101,7 +98,7 @@ function Footer() {
         <div>
           <BrandLink lockup="/brand/lockup-navy-gold.svg" />
           <p className="footer-legal">
-            Independent coaching. Company names and logos belong to their owners and don't imply endorsement.
+            Independent career help. Company names and logos belong to their owners and don't imply endorsement.
           </p>
           <p>© 2026 TopRostr · Alejandro Suarez</p>
         </div>

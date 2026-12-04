@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, it, vi } from 'vitest'
 import viteConfig from '../../vite.config.js'
+import { restrictedVisitorCopy } from './restrictedVisitorCopy.js'
 
 function generateAssets(siteUrl) {
   vi.stubEnv('VITE_SITE_URL', siteUrl)
@@ -20,6 +21,14 @@ function generateAssets(siteUrl) {
     vi.unstubAllEnvs()
   }
 }
+
+it('keeps restricted wording out of generated public pages, crawl files, and the share SVG', () => {
+  for (const [file, source] of generateAssets('https://toprostr.com')) {
+    expect(source, file).not.toMatch(restrictedVisitorCopy)
+  }
+  const shareImage = readFileSync(new URL('../../public/og-image.svg', import.meta.url), 'utf8')
+  expect(shareImage).not.toMatch(restrictedVisitorCopy)
+})
 
 it.each([
   ['', 'https://toprostr.com'],
@@ -50,7 +59,7 @@ it.each([
     url: 'https://toprostr.com',
   })
   for (const [file, title] of [
-    ['index.html', 'TopRostr | 1:1 career help'],
+    ['index.html', 'TopRostr | Career chats with Alejandro Suarez'],
     ['about.html', 'About | TopRostr'],
     ['book.html', 'Book an intro chat | TopRostr'],
     ['privacy.html', 'Privacy | TopRostr'],

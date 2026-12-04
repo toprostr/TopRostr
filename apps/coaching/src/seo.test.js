@@ -3,7 +3,7 @@ import { pageHead, siteOrigin } from './seo.js'
 
 it('uses homepage metadata for the root path', () => {
   const { title, tags } = pageHead('/')
-  expect(title).toBe('TopRostr | 1:1 career help')
+  expect(title).toBe('TopRostr | Career chats with Alejandro Suarez')
   expect(tags).toContainEqual({
     name: 'description',
     content: "Tell me your goals, and we'll see if I can help. No program and no pressure, just a conversation.",

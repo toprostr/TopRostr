@@ -5,6 +5,7 @@ import { track } from '@vercel/analytics'
 import { sanitizeAnalyticsEvent } from './analytics.js'
 import App from './App.jsx'
 import { BOOKING_FORM_URL } from './bookingForm.js'
+import { restrictedVisitorCopy } from './test/restrictedVisitorCopy.js'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 vi.mock('./supabase.js', () => ({ bookingConfig: () => null }))
@@ -76,13 +77,13 @@ it('shows only About and booking in the primary navigation', () => {
   expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['About', 'Book an intro chat'])
 })
 
-it('renders the official TopRostr lockup and byline in the header', () => {
+it('renders the official TopRostr lockup without a byline in the header', () => {
   renderRoute('/')
   const header = within(screen.getByRole('banner'))
   const brand = header.getByRole('link', { name: 'TopRostr home' })
   expect(brand).toHaveAttribute('href', '/')
   expect(within(brand).getByAltText('')).toHaveAttribute('src', '/brand/lockup-white-gold.svg')
-  expect(within(brand).getByText('with Alejandro Suarez')).toBeVisible()
+  expect(header.queryByText('with Alejandro Suarez')).not.toBeInTheDocument()
   expect(screen.queryByText('AS')).not.toBeInTheDocument()
   expect(screen.queryByText(/\bCONCEPT\b/)).not.toBeInTheDocument()
 })
@@ -90,7 +91,7 @@ it('renders the official TopRostr lockup and byline in the header', () => {
 it('shows the footer copy and navigation', () => {
   renderRoute('/')
   const footer = within(screen.getByRole('contentinfo'))
-  expect(footer.getByText("Independent coaching. Company names and logos belong to their owners and don't imply endorsement.")).toBeInTheDocument()
+  expect(footer.getByText("Independent career help. Company names and logos belong to their owners and don't imply endorsement.")).toBeInTheDocument()
   expect(footer.getByText('© 2026 TopRostr · Alejandro Suarez')).toBeInTheDocument()
   const brand = footer.getByRole('link', { name: 'TopRostr home' })
   expect(brand).toHaveAttribute('href', '/')
@@ -239,7 +240,7 @@ it('keeps Home open when the hero booking link is clicked', () => {
 })
 
 it.each([
-  ['/', 'TopRostr | 1:1 career help', heroSubtitle],
+  ['/', 'TopRostr | Career chats with Alejandro Suarez', heroSubtitle],
   ['/about', 'About | TopRostr', /meet alejandro suarez/i],
   ['/book', 'Book an intro chat | TopRostr', /request an intro chat/i],
   ['/privacy', 'Privacy | TopRostr', /uses the information you share/i],
@@ -269,6 +270,28 @@ it.each([
   expect(meta('property="og:image:width"')).toBe('1200')
   expect(meta('property="og:image:height"')).toBe('630')
 })
+
+it.each(['/', '/about', '/book', '/privacy', '/auth/callback', '/404'])(
+  'keeps restricted wording out of rendered copy and metadata on %s',
+  (path) => {
+    vi.stubEnv('VITE_SITE_URL', 'https://toprostr.com')
+    try {
+      renderRoute(path)
+      expect(document.body.textContent).not.toMatch(restrictedVisitorCopy)
+      expect(document.title).not.toMatch(restrictedVisitorCopy)
+      for (const tag of document.querySelectorAll('meta[content], script[type="application/ld+json"]')) {
+        expect(tag.getAttribute('content') ?? tag.textContent, tag.outerHTML).not.toMatch(restrictedVisitorCopy)
+      }
+      for (const element of document.body.querySelectorAll('[aria-label], [alt], [title]')) {
+        for (const attribute of ['aria-label', 'alt', 'title']) {
+          expect(element.getAttribute(attribute) ?? '').not.toMatch(restrictedVisitorCopy)
+        }
+      }
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  },
+)
 
 it('updates metadata and moves focus to main on client navigation', () => {
   vi.stubEnv('VITE_SITE_URL', 'https://coaching.example/')

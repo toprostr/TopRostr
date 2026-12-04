@@ -106,17 +106,6 @@ h1, h2, h3 {
   --lockup-height: 32px;
 }
 
-.brand-byline {
-  margin-top: 5px;
-  margin-inline-start: calc(var(--lockup-height) * 90 / 32);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  font-weight: 400;
-  line-height: 1;
-  color: rgb(242 242 242 / 0.78);
-  white-space: nowrap;
-}
-
 .primary-nav, .site-footer nav {
   display: flex;
   align-items: center;

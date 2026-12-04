@@ -2,7 +2,7 @@ export const homeDescription = "Tell me your goals, and we'll see if I can help.
 
 export const pages = {
   '/': {
-    title: 'TopRostr | 1:1 career help',
+    title: 'TopRostr | Career chats with Alejandro Suarez',
     description: homeDescription,
   },
   '/about': {
