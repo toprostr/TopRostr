@@ -80,7 +80,7 @@ it('renders the home sections with the approved copy and logos in order', () => 
   renderRoute('/')
   const main = within(screen.getByRole('main'))
   expect(main.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
-    'Who this is for', 'What you get', 'A note from Alejandro', 'How it works',
+    'Who this is for', 'How I can help', 'A note from Alejandro', 'How it works',
     "Ready to talk about what's next?",
   ])
   for (const copy of [
@@ -88,12 +88,28 @@ it('renders the home sections with the approved copy and logos in order', () => 
     'Getting ready for life after sport.',
     'Going after internships and first offers.',
     'Professionals looking for their next step.',
-    'One-on-one coaching on direction, networking, interviews, and personal brand.',
-    'Internships and early-career programs, coming soon.',
     founderNote,
     'Alejandro Suarez',
   ]) {
     expect(main.getByText(copy)).toBeInTheDocument()
+  }
+  const help = within(main.getByRole('region', { name: 'How I can help' }))
+  expect(help.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent)).toEqual([
+    'New grad & internship planning',
+    'Resume review',
+    'Interview prep (non-technical)',
+    'LinkedIn & personal brand',
+    'Portfolio help',
+  ])
+  for (const copy of [
+    "A plan for internships and new-grad roles, from where you are to what's next.",
+    "A clear, specific resume that matches the roles you're going after.",
+    'Practice behavioral and recruiting conversations, not technical interviews.',
+    'A profile and story that make it easy to understand your work.',
+    "A focused set of work samples that show how you think and what you've done.",
+    'Job board: internships and early-career programs, coming soon.',
+  ]) {
+    expect(help.getByText(copy)).toBeInTheDocument()
   }
   const logos = within(main.getByRole('list', { name: 'Offers & Interviews' })).getAllByRole('img')
   expect(logos.map(({ alt }) => alt)).toEqual([
@@ -231,4 +247,21 @@ it.each([
     type: 'pageview',
     url: new URL(path, window.location.origin).href,
   })
+})
+
+it('adds the header shadow after scrolling and removes it at the top', () => {
+  vi.stubGlobal('scrollY', 0)
+  try {
+    renderRoute('/')
+    const header = screen.getByRole('banner')
+    expect(header).not.toHaveAttribute('data-scrolled')
+    vi.stubGlobal('scrollY', 20)
+    fireEvent.scroll(window)
+    expect(header).toHaveAttribute('data-scrolled')
+    vi.stubGlobal('scrollY', 0)
+    fireEvent.scroll(window)
+    expect(header).not.toHaveAttribute('data-scrolled')
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
