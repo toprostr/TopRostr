@@ -1,8 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { expect, it, vi } from 'vitest'
+import { track } from '@vercel/analytics'
+import { sanitizeAnalyticsEvent } from './analytics.js'
 import App from './App.jsx'
 
+vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 vi.mock('./supabase.js', () => ({ bookingConfig: () => null }))
 
 function renderRoute(path) {
@@ -203,15 +206,10 @@ it.each([
   ['/', 2, 'closing'],
   ['/about', 1, 'about'],
 ])('tracks the booking link on %s at index %s by location only', (path, index, location) => {
-  const va = vi.fn()
-  vi.stubGlobal('va', va)
-  try {
-    renderRoute(path)
-    fireEvent.click(screen.getAllByRole('link', { name: 'Book an intro chat' })[index])
-    expect(va.mock.calls).toEqual([['event', { name: 'cta_click', data: { location } }]])
-  } finally {
-    vi.unstubAllGlobals()
-  }
+  track.mockClear()
+  renderRoute(path)
+  fireEvent.click(screen.getAllByRole('link', { name: 'Book an intro chat' })[index])
+  expect(track).toHaveBeenCalledExactlyOnceWith('cta_click', { location })
 })
 
 it('closes the mobile menu when keyboard focus leaves the header', () => {
@@ -221,4 +219,15 @@ it('closes the mobile menu when keyboard focus leaves the header', () => {
   const [headerBooking, heroBooking] = screen.getAllByRole('link', { name: 'Book an intro chat' })
   fireEvent.blur(headerBooking, { relatedTarget: heroBooking })
   expect(button).toHaveAttribute('aria-expanded', 'false')
+})
+
+it.each([
+  ['/auth/callback?code=example#access_token=example', '/auth/callback'],
+  ['/Book/?email=person@example.com', '/book'],
+  ['/missing/person@example.com', '/404'],
+])('sends a fixed analytics URL for %s', (input, path) => {
+  expect(sanitizeAnalyticsEvent({ type: 'pageview', url: input })).toEqual({
+    type: 'pageview',
+    url: new URL(path, window.location.origin).href,
+  })
 })

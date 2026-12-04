@@ -26,7 +26,7 @@ function sourceFiles(path) {
 }
 
 it('keeps restricted copy out of the source and public text files', () => {
-  for (const path of ['index.html', ...sourceFiles('src'), ...sourceFiles('public'), ...sourceFiles('api'), ...sourceFiles('supabase')]) {
+  for (const path of ['index.html', 'site-build.js', 'vite.config.js', ...sourceFiles('src'), ...sourceFiles('public'), ...sourceFiles('api'), ...sourceFiles('supabase')]) {
     if (!binaryImages.has(extname(path).toLowerCase())) {
       expect(readFileSync(join(appRoot, path), 'utf8'), path).not.toMatch(blockedCopy)
     }

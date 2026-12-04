@@ -8,8 +8,8 @@ export default defineConfig({
     setupFiles: './src/test/setup.js',
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'text-summary'],
-      include: ['src/**/*.{js,jsx}', 'api/**/*.js'],
+      reporter: [['text', { skipFull: false }], 'text-summary'],
+      include: ['src/**/*.{js,jsx}', 'api/**/*.js', 'site-build.js', 'vite.config.js'],
       exclude: ['**/*.test.{js,jsx}', 'src/test/**'],
       thresholds: {
         lines: 80,

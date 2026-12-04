@@ -1,7 +1,17 @@
+import { track } from '@vercel/analytics'
+import { pages } from './seo.js'
+
+export function sanitizeAnalyticsEvent(event) {
+  const url = new URL(event.url, window.location.origin)
+  const path = url.pathname.toLowerCase().replace(/\/+$/, '') || '/'
+  const route = Object.hasOwn(pages, path) || path === '/auth/callback' ? path : '/404'
+  return { ...event, url: new URL(route, window.location.origin).href }
+}
+
 export function trackBookingClick(location) {
-  window.va?.('event', { name: 'cta_click', data: { location } })
+  track('cta_click', { location })
 }
 
 export function trackIntroChat() {
-  window.va?.('event', { name: 'intro_chat' })
+  track('intro_chat')
 }

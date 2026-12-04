@@ -59,7 +59,7 @@ export function pageHead(pathname, siteUrl) {
     { name: 'twitter:image:alt', content: 'AS wordmark' },
   ]
 
-  if (!listed) tags.push({ name: 'robots', content: 'noindex' })
+  if (path === '/auth/callback') tags.push({ name: 'robots', content: 'noindex' })
   if (origin && listed) {
     const url = `${origin}${path}`
     tags.push({ rel: 'canonical', href: url }, { property: 'og:url', content: url })

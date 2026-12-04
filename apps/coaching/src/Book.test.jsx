@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { track } from '@vercel/analytics'
 import App from './App.jsx'
 import { bookingConfig } from './supabase.js'
 
+vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 vi.mock('./supabase.js', () => ({ bookingConfig: vi.fn() }))
 vi.mock('./Turnstile.jsx', () => ({
   default: function MockTurnstile({ onToken, onFailure }) {
@@ -19,12 +21,10 @@ vi.mock('./Turnstile.jsx', () => ({
 const session = { access_token: 'session-token', user: { email: 'person@example.com' } }
 const auth = { getSession: vi.fn(), signInWithOtp: vi.fn(), exchangeCodeForSession: vi.fn() }
 const request = vi.fn()
-const va = vi.fn()
 
 beforeEach(() => {
   vi.resetAllMocks()
   vi.stubGlobal('fetch', request)
-  vi.stubGlobal('va', va)
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
   bookingConfig.mockReturnValue({ supabase: { auth }, siteKey: 'widget-site' })
   auth.getSession.mockResolvedValue({ data: { session } })
@@ -140,6 +140,7 @@ it('labels inputs, keeps the auth email read-only, and focuses the first invalid
   expect(input('Full name')).toHaveAccessibleDescription('Enter your full name.')
   expect(input('Full name')).toHaveAttribute('aria-invalid', 'true')
   expect(input('Goal / notes')).toHaveAttribute('aria-invalid', 'true')
+  expect(input('LinkedIn URL')).toHaveAttribute('aria-invalid', 'true')
   expect(input('I agree to the privacy policy.')).toHaveAttribute('aria-invalid', 'true')
   expect(request).not.toHaveBeenCalled()
 })
@@ -202,9 +203,9 @@ it('trims submitted fields, ignores repeat submits, and confirms success', async
     full_name: 'Ada Jones', linkedin_url: 'https://www.linkedin.com/in/ada', goal: 'Find my next role.',
     school: 'Monmouth', sport: 'Soccer', grad_year: '2026', consent: true, turnstileToken: 'widget-token',
   })
-  expect(va).not.toHaveBeenCalled()
+  expect(track).not.toHaveBeenCalled()
   await act(async () => complete(response(201, { ok: true })))
-  expect(va.mock.calls).toEqual([['event', { name: 'intro_chat' }]])
+  expect(track).toHaveBeenCalledExactlyOnceWith('intro_chat')
   expect(screen.getByRole('status')).toHaveTextContent("Thanks! I'll reach out to you on LinkedIn.")
 })
 
@@ -218,7 +219,7 @@ it.each([
   request.mockResolvedValue(response(502, { error }))
   send()
   expect(await screen.findByRole('alert')).toHaveTextContent(message)
-  expect(va).not.toHaveBeenCalled()
+  expect(track).not.toHaveBeenCalled()
 })
 
 it('links a server validation error to its field', async () => {
@@ -249,6 +250,36 @@ it.each([
   auth.getSession.mockResolvedValue(authResult)
   send()
   expect(await screen.findByRole('alert')).toHaveTextContent(message)
-  expect(va).not.toHaveBeenCalled()
+  expect(track).not.toHaveBeenCalled()
   expect(request).not.toHaveBeenCalled()
+})
+
+it.each(['not-an-email', `${'a'.repeat(250)}@example.com`])('rejects an invalid or overlong email (%s)', (email) => {
+  route('/book?new-link')
+  change('Email', email)
+  fireEvent.click(button('Send sign-in link'))
+  expect(input('Email')).toHaveFocus()
+  expect(input('Email')).toHaveAccessibleDescription('Enter a valid email address.')
+  expect(auth.signInWithOtp).not.toHaveBeenCalled()
+})
+
+it('ignores another magic-link submit while one is pending', async () => {
+  let finish
+  auth.signInWithOtp.mockReturnValue(new Promise((resolve) => { finish = resolve }))
+  route('/book?new-link')
+  change('Email', 'person@example.com')
+  const sendLink = button('Send sign-in link')
+  fireEvent.click(sendLink)
+  expect(sendLink).toBeDisabled()
+  fireEvent.submit(sendLink.form)
+  expect(auth.signInWithOtp).toHaveBeenCalledTimes(1)
+  await act(async () => finish({ error: null }))
+  expect(screen.getByRole('status')).toHaveTextContent('Check your email')
+})
+
+it('allows a new sign-in link when exchanging an expired code fails', async () => {
+  auth.exchangeCodeForSession.mockResolvedValue({ error: new Error('expired') })
+  route('/auth/callback?code=expired')
+  expect(await screen.findByRole('alert')).toHaveTextContent('This sign-in link has expired or is invalid.')
+  expect(screen.getByRole('link', { name: 'Request a new sign-in link' })).toHaveAttribute('href', '/book?new-link')
 })
