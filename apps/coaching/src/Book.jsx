@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
+import { trackIntroChat } from './analytics.js'
 import { bookingConfig } from './supabase.js'
 import { signupFields, validateSignup } from './signupFields.js'
 import Turnstile from './Turnstile.jsx'
@@ -243,6 +244,7 @@ function SignupForm({ supabase, email, siteKey }) {
       if (response.ok && result?.ok === true) {
         submitted = true
         setStatus('submitted')
+        trackIntroChat()
       } else if (result?.error === 'invalid_payload' && result.fields) {
         showErrors(form, result.fields)
       } else if (result?.error === 'turnstile_failed') {
@@ -254,8 +256,8 @@ function SignupForm({ supabase, email, siteKey }) {
     } catch {
       setNotice(networkError)
     } finally {
-      sending.current = false
       if (!submitted) {
+        sending.current = false
         setStatus('idle')
         resetWidget()
       }

@@ -136,3 +136,89 @@ it('closes the mobile menu after navigating', () => {
   expect(button).toHaveAttribute('aria-expanded', 'false')
   expect(screen.getByRole('heading', { name: 'About', level: 1 })).toBeInTheDocument()
 })
+
+it.each([
+  ['/', 'AS | Career Coaching', /one-on-one career coaching/i],
+  ['/about', 'About | AS Career Coaching', /meet alejandro suarez/i],
+  ['/book', 'Book an intro chat | AS Career Coaching', /request an intro chat/i],
+  ['/privacy', 'Privacy | AS Career Coaching', /uses the information you share/i],
+  ['/auth/callback', 'Sign in | AS Career Coaching', /continue signing in/i],
+  ['/missing', 'Page not found | AS Career Coaching', /could not be found/i],
+])('sets title and share metadata for %s', (path, title, description) => {
+  renderRoute(path)
+  const meta = (selector) => document.querySelector(`meta[${selector}]`).content
+  expect(document.title).toBe(title)
+  expect(meta('name="description"')).toMatch(description)
+  expect(meta('property="og:title"')).toBe(title)
+  expect(meta('property="og:description"')).toMatch(description)
+  expect(meta('name="twitter:title"')).toBe(title)
+  expect(meta('name="twitter:description"')).toMatch(description)
+  expect(meta('name="twitter:card"')).toBe('summary_large_image')
+  expect(meta('property="og:image"')).toMatch(/\/og-image\.png$/)
+  expect(meta('property="og:image:width"')).toBe('1200')
+  expect(meta('property="og:image:height"')).toBe('630')
+})
+
+it('updates metadata and moves focus to main on client navigation', () => {
+  vi.stubEnv('VITE_SITE_URL', 'https://coaching.example/')
+  try {
+    renderRoute('/')
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://coaching.example/')
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'About' }))
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(document.title).toBe('About | AS Career Coaching')
+    expect(document.querySelectorAll('meta[name="description"]')).toHaveLength(1)
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://coaching.example/about')
+    expect(document.querySelector('meta[property="og:url"]').content).toBe('https://coaching.example/about')
+    expect(document.querySelector('meta[property="og:image"]').content).toBe('https://coaching.example/og-image.png')
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
+it('omits canonical and share URLs without a configured origin', () => {
+  vi.stubEnv('VITE_SITE_URL', undefined)
+  try {
+    renderRoute('/about')
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull()
+    expect(document.querySelector('meta[property="og:url"]')).toBeNull()
+    expect(document.querySelector('meta[property="og:image"]').content).toBe('/og-image.png')
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
+it('offers a skip link first and moves focus to the main landmark', () => {
+  renderRoute('/')
+  const skip = screen.getByRole('link', { name: 'Skip to content' })
+  expect(screen.getAllByRole('link')[0]).toBe(skip)
+  expect(skip).toHaveAttribute('href', '#main-content')
+  fireEvent.click(skip)
+  expect(screen.getByRole('main')).toHaveFocus()
+})
+
+it.each([
+  ['/', 0, 'header'],
+  ['/', 1, 'hero'],
+  ['/', 2, 'closing'],
+  ['/about', 1, 'about'],
+])('tracks the booking link on %s at index %s by location only', (path, index, location) => {
+  const va = vi.fn()
+  vi.stubGlobal('va', va)
+  try {
+    renderRoute(path)
+    fireEvent.click(screen.getAllByRole('link', { name: 'Book an intro chat' })[index])
+    expect(va.mock.calls).toEqual([['event', { name: 'cta_click', data: { location } }]])
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('closes the mobile menu when keyboard focus leaves the header', () => {
+  renderRoute('/')
+  const button = screen.getByRole('button', { name: 'Menu' })
+  fireEvent.click(button)
+  const [headerBooking, heroBooking] = screen.getAllByRole('link', { name: 'Book an intro chat' })
+  fireEvent.blur(headerBooking, { relatedTarget: heroBooking })
+  expect(button).toHaveAttribute('aria-expanded', 'false')
+})

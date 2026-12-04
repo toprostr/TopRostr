@@ -6,7 +6,7 @@
   --color-navy: #1B2A41;
   --color-charcoal: #1F2328;
   --color-gold: #C9A44C;
-  --color-muted: #6B7178;
+  --color-muted: #656B72;
   --color-line: #E3E5E8;
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, serif;
@@ -39,9 +39,25 @@ h1, h2, h3 {
   color: var(--color-navy);
 }
 
-a:focus-visible, button:focus-visible {
+:focus-visible {
   outline: 2px solid var(--color-navy);
   outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 2;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  transform: translateY(calc(-100% - 12px));
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 .container {
@@ -142,7 +158,7 @@ nav a:hover, .simple-page a {
 
 .logo-label {
   margin-bottom: 40px;
-  color: #8A9098;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.18em;
@@ -286,7 +302,7 @@ nav a:hover, .simple-page a {
 .step-number {
   display: block;
   margin-bottom: 14px;
-  color: var(--color-gold);
+  color: #856518;
   font-family: var(--font-serif);
   font-size: 18px;
   letter-spacing: 0.04em;
@@ -608,4 +624,10 @@ nav a:hover, .simple-page a {
 .book-retry {
   text-decoration: underline;
   cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
