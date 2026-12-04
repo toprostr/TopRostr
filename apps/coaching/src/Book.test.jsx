@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { track } from '@vercel/analytics'
-import App from './App.jsx'
+import Book, { AuthCallback } from './Book.jsx'
 import { bookingConfig } from './supabase.js'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
@@ -36,7 +36,14 @@ afterEach(() => {
 })
 
 function route(path = '/book') {
-  return render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/book" element={<Book />} />
+        <Route path="/auth/callback" element={<AuthCallback />} />
+      </Routes>
+    </MemoryRouter>,
+  )
 }
 
 const input = (label) => screen.getByLabelText(label)

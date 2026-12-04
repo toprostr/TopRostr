@@ -42,6 +42,13 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/how-it-works",
+      "destination": "/book",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/about",
