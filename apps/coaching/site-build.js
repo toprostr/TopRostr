@@ -33,26 +33,24 @@ export function siteBuild(siteUrl) {
         }
 
         const origin = siteOrigin(siteUrl)
-        if (origin) {
-          const robots = readFileSync(new URL('./public/robots.txt', import.meta.url), 'utf8')
-          this.emitFile({
-            type: 'asset',
-            fileName: 'robots.txt',
-            source: `${robots}Sitemap: ${origin}/sitemap.xml\n`,
-          })
-          const urls = Object.keys(pages).map((path) => `  <url><loc>${escape(origin + path)}</loc></url>`)
-          this.emitFile({
-            type: 'asset',
-            fileName: 'sitemap.xml',
-            source: [
-              '<?xml version="1.0" encoding="UTF-8"?>',
-              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-              ...urls,
-              '</urlset>',
-              '',
-            ].join('\n'),
-          })
-        }
+        const robots = readFileSync(new URL('./public/robots.txt', import.meta.url), 'utf8')
+        this.emitFile({
+          type: 'asset',
+          fileName: 'robots.txt',
+          source: `${robots}Sitemap: ${origin}/sitemap.xml\n`,
+        })
+        const urls = Object.keys(pages).map((path) => `  <url><loc>${escape(origin + path)}</loc></url>`)
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sitemap.xml',
+          source: [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            ...urls,
+            '</urlset>',
+            '',
+          ].join('\n'),
+        })
       },
     },
   }

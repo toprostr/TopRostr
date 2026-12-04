@@ -19,24 +19,22 @@ function generateAssets(siteUrl) {
   }
 }
 
-it('emits distinct metadata for every page and lists public routes in the sitemap', () => {
-  const origin = 'https://coaching.example'
-  const files = generateAssets(origin)
+it.each([
+  ['', 'https://toprostr.com'],
+  ['https://coaching.example/', 'https://coaching.example'],
+])('generates metadata and crawl assets with VITE_SITE_URL set to "%s"', (siteUrl, origin) => {
+  const files = generateAssets(siteUrl)
   for (const [file, path] of [
     ['index.html', '/'], ['about.html', '/about'], ['book.html', '/book'], ['privacy.html', '/privacy'],
   ]) {
     expect(files.get(file)).toContain(`rel="canonical" href="${origin}${path}"`)
+    expect(files.get(file)).toContain(`property="og:url" content="${origin}${path}"`)
+    expect(files.get(file)).toContain(`property="og:image" content="${origin}/og-image.png"`)
+    expect(files.get(file)).toContain(`name="twitter:image" content="${origin}/og-image.png"`)
     expect(files.get('sitemap.xml')).toContain(`<loc>${origin}${path}</loc>`)
   }
   expect(files.get('auth/callback.html')).toContain('name="robots" content="noindex"')
   expect(files.get('404.html')).toContain('<title>Page not found | AS Career Coaching</title>')
   expect(files.get('sitemap.xml')).not.toMatch(/callback|404/)
   expect(files.get('robots.txt')).toContain(`Sitemap: ${origin}/sitemap.xml`)
-})
-
-it('generates page metadata without requiring a deployment origin', () => {
-  const files = generateAssets('')
-  expect(files.get('about.html')).toContain('<title>About | AS Career Coaching</title>')
-  expect(files.get('about.html')).not.toContain('rel="canonical"')
-  expect(files.has('sitemap.xml')).toBe(false)
 })

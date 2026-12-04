@@ -271,7 +271,7 @@ function Privacy() {
       <h1>Privacy</h1>
       <p>The intro-chat form collects your name, email, LinkedIn URL, and notes about your goals.</p>
       <p>Alejandro uses this information only to review your request and reach out to you on LinkedIn. Your information is never sold or shared for marketing.</p>
-      <p>To ask for deletion, contact [TODO: contact email].</p>
+      <p>To ask for deletion, contact <a href="mailto:toprostr@gmail.com">toprostr@gmail.com</a>.</p>
     </section>
   )
 }
