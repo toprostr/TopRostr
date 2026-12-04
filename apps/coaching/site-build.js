@@ -10,7 +10,17 @@ function withPageHead(html, path, siteUrl) {
     const values = Object.entries(attributes).map(([key, value]) => `${key}="${escape(value)}"`).join(' ')
     return `<${attributes.rel ? 'link' : 'meta'} data-page-head ${values}>`
   })
-  return html.replace(/<title>[^<]*<\/title>/, [`<title>${escape(title)}</title>`, ...metadata].join('\n    '))
+  if (path === '/') {
+    const organization = {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'TopRostr',
+      url: siteOrigin(),
+    }
+    metadata.push(`<script type="application/ld+json">${JSON.stringify(organization)}</script>`)
+  }
+  return html.replace(/^[ \t]*<meta data-page-head [^>]*>\r?\n?/m, '')
+    .replace(/<title>[^<]*<\/title>/, [`<title>${escape(title)}</title>`, ...metadata].join('\n    '))
 }
 
 export function siteBuild(siteUrl) {
