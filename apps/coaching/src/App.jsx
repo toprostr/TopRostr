@@ -1,8 +1,11 @@
-import Book, { AuthCallback } from './Book.jsx'
+import { AuthCallback } from './Book.jsx'
+import { BOOKING_FORM_URL } from './bookingForm.js'
+import CoachingIcon from './CoachingIcon.jsx'
 import { trackBookingClick } from './analytics.js'
+import { useReveal } from './useReveal.js'
 import { updatePageHead } from './seo.js'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 
 function Wordmark() {
   return (
@@ -12,27 +15,41 @@ function Wordmark() {
   )
 }
 
-function BookLink({ location, onClick }) {
+function BookLink({ location, onClick, reveal }) {
   function handleClick() {
     trackBookingClick(location)
     onClick?.()
   }
 
-  return <Link to="/book" className="book-link" onClick={handleClick}>Book an intro chat</Link>
-}
-
-function SiteLinks({ onClick }) {
   return (
-    <>
-      <NavLink to="/about" onClick={onClick}>About</NavLink>
-      <Link to="/#how-it-works" onClick={onClick}>How it works</Link>
-    </>
+    <a
+      href={BOOKING_FORM_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="book-link"
+      onClick={handleClick}
+      data-reveal={reveal}
+    >
+      Book an intro chat
+    </a>
   )
 }
 
 function Header() {
   const [openLocationKey, setOpenLocationKey] = useState(null)
   const menuButton = useRef(null)
+  const header = useRef(null)
+
+  useEffect(() => {
+    const bar = header.current
+    function updateShadow() {
+      bar.toggleAttribute('data-scrolled', window.scrollY > 0)
+    }
+
+    updateShadow()
+    window.addEventListener('scroll', updateShadow, { passive: true })
+    return () => window.removeEventListener('scroll', updateShadow)
+  }, [])
   const location = useLocation()
   const expanded = openLocationKey === location.key
 
@@ -52,22 +69,24 @@ function Header() {
   }
 
   return (
-    <header className="container site-header" onKeyDown={handleKeyDown} onBlur={handleBlur}>
-      <Wordmark />
-      <button
-        type="button"
-        className="menu-button"
-        ref={menuButton}
-        aria-expanded={expanded}
-        aria-controls="primary-nav"
-        onClick={() => setOpenLocationKey(expanded ? null : location.key)}
-      >
-        Menu
-      </button>
-      <nav id="primary-nav" className="primary-nav" aria-label="Primary" data-open={expanded}>
-        <SiteLinks onClick={closeMenu} />
-        <BookLink location="header" onClick={closeMenu} />
-      </nav>
+    <header className="site-header" ref={header} onKeyDown={handleKeyDown} onBlur={handleBlur}>
+      <div className="container header-content">
+        <Wordmark />
+        <button
+          type="button"
+          className="menu-button"
+          ref={menuButton}
+          aria-expanded={expanded}
+          aria-controls="primary-nav"
+          onClick={() => setOpenLocationKey(expanded ? null : location.key)}
+        >
+          Menu
+        </button>
+        <nav id="primary-nav" className="primary-nav" aria-label="Primary" data-open={expanded}>
+          <NavLink to="/about" onClick={closeMenu}>About</NavLink>
+          <BookLink location="header" onClick={closeMenu} />
+        </nav>
+      </div>
     </header>
   )
 }
@@ -84,7 +103,7 @@ function Footer() {
           <p>© 2026 AS</p>
         </div>
         <nav aria-label="Footer">
-          <SiteLinks />
+          <NavLink to="/about">About</NavLink>
           <Link to="/privacy">Privacy</Link>
         </nav>
       </div>
@@ -104,11 +123,7 @@ function Layout() {
   useEffect(() => {
     const navigated = previousLocation.current !== location
     previousLocation.current = location
-    if (location.pathname === '/' && location.hash === '#how-it-works') {
-      const section = document.getElementById('how-it-works')
-      section?.focus({ preventScroll: true })
-      section?.scrollIntoView?.()
-    } else if (navigated) {
+    if (navigated) {
       main.current.focus({ preventScroll: true })
       document.documentElement.scrollTo?.(0, 0)
     }
@@ -165,89 +180,91 @@ function Photo({ name, alt, width, height, loading, fetchPriority }) {
   )
 }
 
+const services = [
+  ['calendar', 'New grad & internship planning', "A plan for internships and new-grad roles, from where you are to what's next."],
+  ['document', 'Resume review', "A clear, specific resume that matches the roles you're going after."],
+  ['chat', 'Interview prep (non-technical)', 'Practice behavioral and recruiting conversations, not technical interviews.'],
+  ['profile', 'LinkedIn & personal brand', 'A profile and story that make it easy to understand your work.'],
+  ['folder', 'Portfolio help', "A focused set of work samples that show how you think and what you've done."],
+]
+
+function HomeRoute() {
+  const { hash } = useLocation()
+  return hash === '#how-it-works' ? <Navigate to="/book" replace /> : <Home />
+}
+
 function Home() {
+  const home = useRef(null)
+  useReveal(home)
+
   return (
-    <>
+    <div className="home" ref={home}>
       <section className="container hero">
         <div>
-          <h1>Your career,<br />{' '}with a plan.</h1>
-          <p className="hero-subtitle">1:1 career coaching for anyone serious about what's next.</p>
-          <BookLink location="hero" />
+          <h1 data-reveal="">Your career,<br />{' '}with a plan.</h1>
+          <p className="hero-subtitle" data-reveal="">1:1 career coaching for anyone serious about what's next.</p>
+          <BookLink location="hero" reveal="" />
         </div>
         <div className="hero-logos">
-          <p id="logo-label" className="logo-label">Offers &amp; Interviews</p>
+          <p id="logo-label" className="logo-label" data-reveal="">Offers &amp; Interviews</p>
           <ul className="logos" role="list" aria-labelledby="logo-label">
-            {logos.map(([file, width, height, name, size]) => (
-              <li key={file}><img src={`/logos/${file}`} alt={name} width={width} height={height} className={size} loading="lazy" /></li>
+            {logos.map(([file, width, height, name, size], index) => (
+              <li key={file} data-reveal="" style={{ '--reveal-delay': `${index * 25}ms` }}><img src={`/logos/${file}`} alt={name} width={width} height={height} className={size} loading="lazy" /></li>
             ))}
           </ul>
         </div>
       </section>
       <section className="band soft">
-        <h2>Who this is for</h2>
+        <h2 data-reveal="">Who this is for</h2>
         <div className="audiences">
-          <div>
+          <div data-reveal="">
+            <CoachingIcon name="soccer" />
             <h3>Student athletes</h3>
             <p>Getting ready for life after sport.</p>
           </div>
-          <div>
+          <div data-reveal="">
+            <CoachingIcon name="graduation" />
             <h3>College students</h3>
             <p>Going after internships and first offers.</p>
           </div>
-          <div>
+          <div data-reveal="">
+            <CoachingIcon name="briefcase" />
             <h3>Early career</h3>
             <p>Professionals looking for their next step.</p>
           </div>
         </div>
       </section>
-      <section className="band">
-        <h2>What you get</h2>
+      <section className="band" aria-labelledby="help-title">
+        <h2 id="help-title" data-reveal="">How I can help</h2>
         <div className="cards">
-          <div className="card">
-            <h3>1:1 coaching</h3>
-            <p>One-on-one coaching on direction, networking, interviews, and personal brand.</p>
-          </div>
-          <div className="card">
-            <h3>Job board</h3>
-            <p>Internships and early-career programs, coming soon.</p>
-          </div>
+          {services.map(([icon, title, description]) => (
+            <div className="card" key={title} data-reveal="">
+              <CoachingIcon name={icon} />
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </div>
+          ))}
         </div>
+        <p className="job-board-note" data-reveal="">Job board: internships and early-career programs, coming soon.</p>
       </section>
-      <section className="band soft">
+      <section className="band soft" aria-labelledby="founder-title">
         <div className="founder">
-          <div>
-            <h2>A note from Alejandro</h2>
+          <div data-reveal="">
+            <h2 id="founder-title">A note from Alejandro</h2>
             <p>{founderNote}</p>
             <p className="signature">Alejandro Suarez</p>
           </div>
-          <Photo name="headshot" alt="Portrait of Alejandro Suarez" width={798} height={800} loading="lazy" />
+          <div className="founder-photos" data-reveal="">
+            <Photo name="action-monmouth" alt="Alejandro Suarez with a soccer ball in a Monmouth kit" width={960} height={2079} loading="lazy" />
+            <Photo name="headshot" alt="Portrait of Alejandro Suarez" width={798} height={800} loading="lazy" />
+          </div>
         </div>
       </section>
-      <section className="band" id="how-it-works" tabIndex={-1} aria-labelledby="how-it-works-title">
-        <h2 id="how-it-works-title">How it works</h2>
-        <ol className="steps" role="list">
-          <li>
-            <span className="step-number" aria-hidden="true">01</span>
-            <h3>Book an intro chat</h3>
-            <p>Click “Book an intro chat,” sign in with an email link, and fill out a short form with your LinkedIn URL.</p>
-          </li>
-          <li>
-            <span className="step-number" aria-hidden="true">02</span>
-            <h3>Review</h3>
-            <p>Alejandro reviews your request and reaches out on LinkedIn with a calendar link.</p>
-          </li>
-          <li>
-            <span className="step-number" aria-hidden="true">03</span>
-            <h3>Intro chat</h3>
-            <p>You talk through your goals and leave with a plan for what's next.</p>
-          </li>
-        </ol>
-      </section>
       <section className="closing">
-        <h2>Ready to talk about what's next?</h2>
-        <BookLink location="closing" />
+        <h2 data-reveal="">Ready to talk about what's next?</h2>
+        <BookLink location="closing" reveal="" />
       </section>
-    </>
+    </div>
   )
 }
 
@@ -261,6 +278,16 @@ function About() {
         <BookLink location="about" />
       </div>
       <Photo name="action-monmouth" alt="Alejandro Suarez with a soccer ball in a Monmouth kit" width={960} height={2079} fetchPriority="high" />
+    </section>
+  )
+}
+
+function BookingPage() {
+  return (
+    <section className="container simple-page">
+      <h1>Book an intro chat</h1>
+      <p>Share a few details and I'll reach out to you on LinkedIn.</p>
+      <BookLink location="book" />
     </section>
   )
 }
@@ -280,10 +307,11 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Home />} />
+        <Route index element={<HomeRoute />} />
         <Route path="about" element={<About />} />
         <Route path="privacy" element={<Privacy />} />
-        <Route path="book" element={<Book />} />
+        <Route path="book" element={<BookingPage />} />
+        <Route path="how-it-works" element={<Navigate to="/book" replace />} />
         <Route path="auth/callback" element={<AuthCallback />} />
         <Route path="*" element={<NotFound />} />
       </Route>
