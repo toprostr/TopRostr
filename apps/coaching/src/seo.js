@@ -1,29 +1,31 @@
+export const homeDescription = "Tell me your goals, and we'll see if I can help. No program and no pressure, just a conversation."
+
 export const pages = {
   '/': {
-    title: 'AS | Career Coaching',
-    description: 'One-on-one career coaching for student athletes, college students, and early-career professionals.',
+    title: 'TopRostr | 1:1 career help',
+    description: homeDescription,
   },
   '/about': {
-    title: 'About | AS Career Coaching',
-    description: 'Meet Alejandro Suarez, a former Division I soccer player who helps others navigate early-career recruiting.',
+    title: 'About | TopRostr',
+    description: 'Meet Alejandro Suarez, the founder of TopRostr, who helps others navigate early-career recruiting.',
   },
   '/book': {
-    title: 'Book an intro chat | AS Career Coaching',
-    description: 'Request an intro chat with Alejandro Suarez to talk through your career goals and next steps.',
+    title: 'Book an intro chat | TopRostr',
+    description: 'Request an intro chat with Alejandro Suarez at TopRostr to talk through your career goals and next steps.',
   },
   '/privacy': {
-    title: 'Privacy | AS Career Coaching',
-    description: 'Learn how AS Career Coaching uses the information you share when requesting an intro chat.',
+    title: 'Privacy | TopRostr',
+    description: 'Learn how TopRostr uses the information you share when requesting an intro chat.',
   },
 }
 
 const signIn = {
-  title: 'Sign in | AS Career Coaching',
-  description: 'Continue signing in to request an intro chat with AS Career Coaching.',
+  title: 'Sign in | TopRostr',
+  description: 'Continue signing in to request an intro chat with TopRostr.',
 }
 const notFound = {
-  title: 'Page not found | AS Career Coaching',
-  description: 'This page could not be found. Return to AS Career Coaching to explore the site.',
+  title: 'Page not found | TopRostr',
+  description: 'This page could not be found. Return to TopRostr to explore the site.',
 }
 
 export function siteOrigin(value) {
@@ -44,6 +46,7 @@ export function pageHead(pathname, siteUrl) {
   const image = `${origin}/og-image.png`
   const tags = [
     { name: 'description', content: description },
+    { property: 'og:site_name', content: 'TopRostr' },
     { property: 'og:type', content: 'website' },
     { property: 'og:title', content: title },
     { property: 'og:description', content: description },
@@ -51,12 +54,12 @@ export function pageHead(pathname, siteUrl) {
     { property: 'og:image:type', content: 'image/png' },
     { property: 'og:image:width', content: '1200' },
     { property: 'og:image:height', content: '630' },
-    { property: 'og:image:alt', content: 'AS wordmark' },
+    { property: 'og:image:alt', content: 'TopRostr lockup' },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: title },
     { name: 'twitter:description', content: description },
     { name: 'twitter:image', content: image },
-    { name: 'twitter:image:alt', content: 'AS wordmark' },
+    { name: 'twitter:image:alt', content: 'TopRostr lockup' },
   ]
 
   if (path === '/auth/callback') tags.push({ name: 'robots', content: 'noindex' })

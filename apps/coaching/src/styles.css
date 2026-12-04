@@ -85,29 +85,36 @@ h1, h2, h3 {
   min-height: var(--header-height);
 }
 
-.site-header .wordmark {
-  color: inherit;
-}
-
 .site-header :focus-visible {
   outline-color: var(--color-gold);
 }
 
-.wordmark {
+.brand-link {
   display: inline-flex;
-  align-items: flex-end;
-  gap: 4px;
-  color: var(--color-navy);
-  font: 600 28px / 1 var(--font-serif);
-  letter-spacing: -0.03em;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
 }
 
-.wordmark-dot {
-  width: 8px;
-  height: 8px;
-  margin-bottom: 3px;
-  border-radius: 50%;
-  background: var(--color-gold);
+.brand-lockup {
+  display: block;
+  height: var(--lockup-height);
+  width: auto;
+}
+
+.site-header .brand-link {
+  --lockup-height: 32px;
+}
+
+.brand-byline {
+  margin-top: 5px;
+  margin-inline-start: calc(var(--lockup-height) * 90 / 32);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+  line-height: 1;
+  color: rgb(242 242 242 / 0.78);
+  white-space: nowrap;
 }
 
 .primary-nav, .site-footer nav {
@@ -170,6 +177,7 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a:not(.book-link) {
   font-size: clamp(44px, 5vw, 68px);
   line-height: 0.98;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .hero-subtitle {
@@ -508,12 +516,8 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a:not(.book-link) {
   padding-block: 36px 40px;
 }
 
-.site-footer .wordmark {
-  font-size: 20px;
-}
-
-.site-footer .wordmark-dot {
-  display: none;
+.site-footer .brand-link {
+  --lockup-height: 22px;
 }
 
 .footer-legal {
@@ -558,6 +562,10 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a:not(.book-link) {
 @media (max-width: 700px) {
   :root {
     --header-height: 64px;
+  }
+
+  .site-header .brand-link {
+    --lockup-height: 24px;
   }
 
   .menu-button {
