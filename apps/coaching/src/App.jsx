@@ -3,14 +3,14 @@ import { BOOKING_FORM_URL } from './bookingForm.js'
 import CoachingIcon from './CoachingIcon.jsx'
 import { trackBookingClick } from './analytics.js'
 import { useReveal } from './useReveal.js'
-import { updatePageHead } from './seo.js'
+import { homeDescription, updatePageHead } from './seo.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 
-function Wordmark() {
+function BrandLink({ lockup }) {
   return (
-    <Link to="/" className="wordmark" aria-label="AS home">
-      AS<span className="wordmark-dot" aria-hidden="true" />
+    <Link to="/" className="brand-link" aria-label="TopRostr home">
+      <img className="brand-lockup" src={lockup} alt="" />
     </Link>
   )
 }
@@ -71,7 +71,7 @@ function Header() {
   return (
     <header className="site-header" ref={header} onKeyDown={handleKeyDown} onBlur={handleBlur}>
       <div className="container header-content">
-        <Wordmark />
+        <BrandLink lockup="/brand/lockup-white-gold.svg" />
         <button
           type="button"
           className="menu-button"
@@ -96,11 +96,11 @@ function Footer() {
     <footer className="site-footer">
       <div className="container footer-content">
         <div>
-          <Wordmark />
+          <BrandLink lockup="/brand/lockup-navy-gold.svg" />
           <p className="footer-legal">
-            Independent coaching. Company names and logos belong to their owners and don't imply endorsement.
+            Independent career help. Company names and logos belong to their owners and don't imply endorsement.
           </p>
-          <p>© 2026 AS</p>
+          <p>© 2026 TopRostr · Alejandro Suarez</p>
         </div>
         <nav aria-label="Footer">
           <NavLink to="/about">About</NavLink>
@@ -150,7 +150,7 @@ function NotFound() {
   return (
     <section className="container simple-page">
       <h1>Page not found</h1>
-      <Link to="/">Back to home</Link>
+      <Link to="/">Back to TopRostr</Link>
     </section>
   )
 }
@@ -201,8 +201,8 @@ function Home() {
     <div className="home" ref={home}>
       <section className="container hero">
         <div>
-          <h1 data-reveal="">Your career,<br />{' '}with a plan.</h1>
-          <p className="hero-subtitle" data-reveal="">1:1 career coaching for anyone serious about what's next.</p>
+          <h1 data-reveal="">Let's talk about what's next.</h1>
+          <p className="hero-subtitle" data-reveal="">{homeDescription}</p>
           <BookLink location="hero" reveal="" />
         </div>
         <div className="hero-logos">
@@ -252,6 +252,7 @@ function Home() {
           <div data-reveal="">
             <h2 id="founder-title">A note from Alejandro</h2>
             <p>{founderNote}</p>
+            <p>I'm building a roster of people I can help, one conversation at a time.</p>
             <p className="signature">Alejandro Suarez</p>
           </div>
           <div className="founder-photos" data-reveal="">
@@ -296,7 +297,7 @@ function Privacy() {
   return (
     <section className="container simple-page privacy">
       <h1>Privacy</h1>
-      <p>The intro-chat form collects your name, email, LinkedIn URL, and notes about your goals.</p>
+      <p>The TopRostr intro-chat form collects your name, email, LinkedIn URL, and notes about your goals.</p>
       <p>Alejandro uses this information only to review your request and reach out to you on LinkedIn. Your information is never sold or shared for marketing.</p>
       <p>To ask for deletion, contact <a href="mailto:toprostr@gmail.com">toprostr@gmail.com</a>.</p>
     </section>

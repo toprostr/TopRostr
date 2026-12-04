@@ -5,9 +5,13 @@ import { track } from '@vercel/analytics'
 import { sanitizeAnalyticsEvent } from './analytics.js'
 import App from './App.jsx'
 import { BOOKING_FORM_URL } from './bookingForm.js'
+import { restrictedVisitorCopy } from './test/restrictedVisitorCopy.js'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 vi.mock('./supabase.js', () => ({ bookingConfig: () => null }))
+
+const heroTitle = "Let's talk about what's next."
+const heroSubtitle = "Tell me your goals, and we'll see if I can help. No program and no pressure, just a conversation."
 
 function renderRoute(path) {
   render(
@@ -18,7 +22,7 @@ function renderRoute(path) {
 }
 
 it.each([
-  ['/', /your career,\s*with a plan\./i],
+  ['/', heroTitle],
   ['/about', 'About'],
   ['/book', 'Book an intro chat'],
   ['/missing', 'Page not found'],
@@ -26,7 +30,7 @@ it.each([
   renderRoute(path)
   expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument()
   if (path === '/missing') {
-    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Back to TopRostr' })).toHaveAttribute('href', '/')
   }
 })
 
@@ -63,7 +67,7 @@ it('shows the booking instructions and form link on the booking page', () => {
 it.each(['/how-it-works', '/#how-it-works'])('redirects %s to the booking page', (path) => {
   renderRoute(path)
   expect(screen.getByRole('heading', { level: 1, name: 'Book an intro chat' })).toBeInTheDocument()
-  expect(document.title).toBe('Book an intro chat | AS Career Coaching')
+  expect(document.title).toBe('Book an intro chat | TopRostr')
   expect(new URL(document.querySelector('link[rel="canonical"]').href).pathname).toBe('/book')
 })
 
@@ -73,12 +77,26 @@ it('shows only About and booking in the primary navigation', () => {
   expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['About', 'Book an intro chat'])
 })
 
+it('renders the official TopRostr lockup without a byline in the header', () => {
+  renderRoute('/')
+  const header = within(screen.getByRole('banner'))
+  const brand = header.getByRole('link', { name: 'TopRostr home' })
+  expect(brand).toHaveAttribute('href', '/')
+  expect(within(brand).getByAltText('')).toHaveAttribute('src', '/brand/lockup-white-gold.svg')
+  expect(header.queryByText('with Alejandro Suarez')).not.toBeInTheDocument()
+  expect(screen.queryByText('AS')).not.toBeInTheDocument()
+  expect(screen.queryByText(/\bCONCEPT\b/)).not.toBeInTheDocument()
+})
+
 it('shows the footer copy and navigation', () => {
   renderRoute('/')
   const footer = within(screen.getByRole('contentinfo'))
-  expect(footer.getByText("Independent coaching. Company names and logos belong to their owners and don't imply endorsement.")).toBeInTheDocument()
-  expect(footer.getByText('© 2026 AS')).toBeInTheDocument()
-  expect(footer.getByRole('link', { name: 'AS home' })).toHaveAttribute('href', '/')
+  expect(footer.getByText("Independent career help. Company names and logos belong to their owners and don't imply endorsement.")).toBeInTheDocument()
+  expect(footer.getByText('© 2026 TopRostr · Alejandro Suarez')).toBeInTheDocument()
+  const brand = footer.getByRole('link', { name: 'TopRostr home' })
+  expect(brand).toHaveAttribute('href', '/')
+  expect(within(brand).getByAltText('')).toHaveAttribute('src', '/brand/lockup-navy-gold.svg')
+  expect(footer.queryByText('with Alejandro Suarez')).not.toBeInTheDocument()
   expect(footer.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about')
   expect(footer.queryByRole('link', { name: 'How it works' })).not.toBeInTheDocument()
   expect(footer.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
@@ -128,7 +146,7 @@ it('renders the home sections with the approved copy and logos in order', () => 
     "Ready to talk about what's next?",
   ])
   for (const copy of [
-    "1:1 career coaching for anyone serious about what's next.",
+    heroSubtitle,
     'Getting ready for life after sport.',
     'Going after internships and first offers.',
     'Professionals looking for their next step.',
@@ -165,6 +183,8 @@ it('renders the home sections with the approved copy and logos in order', () => 
 it('renders both photos in the homepage founder section', () => {
   renderRoute('/')
   const founder = within(screen.getByRole('region', { name: 'A note from Alejandro' }))
+  expect(founder.getByText(founderNote)).toBeInTheDocument()
+  expect(founder.getByText("I'm building a roster of people I can help, one conversation at a time.")).toBeInTheDocument()
   const action = founder.getByRole('img', { name: 'Alejandro Suarez with a soccer ball in a Monmouth kit' })
   const portrait = founder.getByRole('img', { name: 'Portrait of Alejandro Suarez' })
   expect(founder.getAllByRole('img')).toEqual([action, portrait])
@@ -188,7 +208,7 @@ it('renders the founder story and action photo on About', () => {
 it('renders the privacy copy and deletion contact link', () => {
   renderRoute('/privacy')
   expect(screen.getByRole('heading', { level: 1, name: 'Privacy' })).toBeInTheDocument()
-  expect(screen.getByText(/name, email, LinkedIn URL, and notes/)).toBeInTheDocument()
+  expect(screen.getByText(/The TopRostr intro-chat form collects your name, email, LinkedIn URL, and notes/)).toBeInTheDocument()
   expect(screen.getByText(/only to review.*never sold or shared for marketing/)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'toprostr@gmail.com' })).toHaveAttribute('href', 'mailto:toprostr@gmail.com')
 })
@@ -209,37 +229,69 @@ it('closes the mobile menu when the booking link is clicked and keeps Home open'
   const nav = within(screen.getByRole('navigation', { name: 'Primary' }))
   fireEvent.click(nav.getByRole('link', { name: 'Book an intro chat' }))
   expect(button).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.getByRole('heading', { name: /your career,\s*with a plan\./i, level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: heroTitle, level: 1 })).toBeInTheDocument()
 })
 
 it('keeps Home open when the hero booking link is clicked', () => {
   renderRoute('/')
   const [heroBooking] = within(screen.getByRole('main')).getAllByRole('link', { name: 'Book an intro chat' })
   fireEvent.click(heroBooking)
-  expect(screen.getByRole('heading', { name: /your career,\s*with a plan\./i, level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: heroTitle, level: 1 })).toBeInTheDocument()
 })
 
 it.each([
-  ['/', 'AS | Career Coaching', /one-on-one career coaching/i],
-  ['/about', 'About | AS Career Coaching', /meet alejandro suarez/i],
-  ['/book', 'Book an intro chat | AS Career Coaching', /request an intro chat/i],
-  ['/privacy', 'Privacy | AS Career Coaching', /uses the information you share/i],
-  ['/auth/callback', 'Sign in | AS Career Coaching', /continue signing in/i],
-  ['/missing', 'Page not found | AS Career Coaching', /could not be found/i],
+  ['/', 'TopRostr | Career chats with Alejandro Suarez', heroSubtitle],
+  ['/about', 'About | TopRostr', /meet alejandro suarez/i],
+  ['/book', 'Book an intro chat | TopRostr', /request an intro chat/i],
+  ['/privacy', 'Privacy | TopRostr', /uses the information you share/i],
+  ['/auth/callback', 'Sign in | TopRostr', /continue signing in/i],
+  ['/missing', 'Page not found | TopRostr', /could not be found/i],
 ])('sets title and share metadata for %s', (path, title, description) => {
   renderRoute(path)
   const meta = (selector) => document.querySelector(`meta[${selector}]`).content
   expect(document.title).toBe(title)
+  expect(document.body.textContent).not.toMatch(/\bAS\b/)
+  for (const element of document.body.querySelectorAll('[aria-label], [alt], [title]')) {
+    for (const attribute of ['aria-label', 'alt', 'title']) {
+      expect(element.getAttribute(attribute) ?? '').not.toMatch(/\bAS\b/)
+    }
+  }
   expect(meta('name="description"')).toMatch(description)
+  expect(meta('property="og:site_name"')).toBe('TopRostr')
   expect(meta('property="og:title"')).toBe(title)
   expect(meta('property="og:description"')).toMatch(description)
   expect(meta('name="twitter:title"')).toBe(title)
   expect(meta('name="twitter:description"')).toMatch(description)
   expect(meta('name="twitter:card"')).toBe('summary_large_image')
   expect(meta('property="og:image"')).toMatch(/\/og-image\.png$/)
+  expect(meta('property="og:image:alt"')).toBe('TopRostr lockup')
+  expect(meta('name="twitter:image"')).toBe(meta('property="og:image"'))
+  expect(meta('name="twitter:image:alt"')).toBe('TopRostr lockup')
   expect(meta('property="og:image:width"')).toBe('1200')
   expect(meta('property="og:image:height"')).toBe('630')
 })
+
+it.each(['/', '/about', '/book', '/privacy', '/auth/callback', '/404'])(
+  'keeps restricted wording out of rendered copy and metadata on %s',
+  (path) => {
+    vi.stubEnv('VITE_SITE_URL', 'https://toprostr.com')
+    try {
+      renderRoute(path)
+      expect(document.body.textContent).not.toMatch(restrictedVisitorCopy)
+      expect(document.title).not.toMatch(restrictedVisitorCopy)
+      for (const tag of document.querySelectorAll('meta[content], script[type="application/ld+json"]')) {
+        expect(tag.getAttribute('content') ?? tag.textContent, tag.outerHTML).not.toMatch(restrictedVisitorCopy)
+      }
+      for (const element of document.body.querySelectorAll('[aria-label], [alt], [title]')) {
+        for (const attribute of ['aria-label', 'alt', 'title']) {
+          expect(element.getAttribute(attribute) ?? '').not.toMatch(restrictedVisitorCopy)
+        }
+      }
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  },
+)
 
 it('updates metadata and moves focus to main on client navigation', () => {
   vi.stubEnv('VITE_SITE_URL', 'https://coaching.example/')
@@ -248,7 +300,7 @@ it('updates metadata and moves focus to main on client navigation', () => {
     expect(document.querySelector('link[rel="canonical"]').href).toBe('https://coaching.example/')
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'About' }))
     expect(screen.getByRole('main')).toHaveFocus()
-    expect(document.title).toBe('About | AS Career Coaching')
+    expect(document.title).toBe('About | TopRostr')
     expect(document.querySelectorAll('meta[name="description"]')).toHaveLength(1)
     expect(document.querySelector('link[rel="canonical"]').href).toBe('https://coaching.example/about')
     expect(document.querySelector('meta[property="og:url"]').content).toBe('https://coaching.example/about')
