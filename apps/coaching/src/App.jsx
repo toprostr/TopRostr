@@ -1,9 +1,10 @@
 import Book, { AuthCallback } from './Book.jsx'
+import CoachingIcon from './CoachingIcon.jsx'
 import { trackBookingClick } from './analytics.js'
 import { useReveal } from './useReveal.js'
 import { updatePageHead } from './seo.js'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 
 function Wordmark() {
   return (
@@ -20,15 +21,6 @@ function BookLink({ location, onClick, reveal }) {
   }
 
   return <Link to="/book" className="book-link" onClick={handleClick} data-reveal={reveal}>Book an intro chat</Link>
-}
-
-function SiteLinks({ onClick }) {
-  return (
-    <>
-      <NavLink to="/about" onClick={onClick}>About</NavLink>
-      <Link to="/#how-it-works" onClick={onClick}>How it works</Link>
-    </>
-  )
 }
 
 function Header() {
@@ -79,7 +71,7 @@ function Header() {
           Menu
         </button>
         <nav id="primary-nav" className="primary-nav" aria-label="Primary" data-open={expanded}>
-          <SiteLinks onClick={closeMenu} />
+          <NavLink to="/about" onClick={closeMenu}>About</NavLink>
           <BookLink location="header" onClick={closeMenu} />
         </nav>
       </div>
@@ -99,7 +91,7 @@ function Footer() {
           <p>© 2026 AS</p>
         </div>
         <nav aria-label="Footer">
-          <SiteLinks />
+          <NavLink to="/about">About</NavLink>
           <Link to="/privacy">Privacy</Link>
         </nav>
       </div>
@@ -119,11 +111,7 @@ function Layout() {
   useEffect(() => {
     const navigated = previousLocation.current !== location
     previousLocation.current = location
-    if (location.pathname === '/' && location.hash === '#how-it-works') {
-      const section = document.getElementById('how-it-works')
-      section?.focus({ preventScroll: true })
-      section?.scrollIntoView?.()
-    } else if (navigated) {
+    if (navigated) {
       main.current.focus({ preventScroll: true })
       document.documentElement.scrollTo?.(0, 0)
     }
@@ -181,12 +169,17 @@ function Photo({ name, alt, width, height, loading, fetchPriority }) {
 }
 
 const services = [
-  ['New grad & internship planning', "A plan for internships and new-grad roles, from where you are to what's next."],
-  ['Resume review', "A clear, specific resume that matches the roles you're going after."],
-  ['Interview prep (non-technical)', 'Practice behavioral and recruiting conversations, not technical interviews.'],
-  ['LinkedIn & personal brand', 'A profile and story that make it easy to understand your work.'],
-  ['Portfolio help', "A focused set of work samples that show how you think and what you've done."],
+  ['calendar', 'New grad & internship planning', "A plan for internships and new-grad roles, from where you are to what's next."],
+  ['document', 'Resume review', "A clear, specific resume that matches the roles you're going after."],
+  ['chat', 'Interview prep (non-technical)', 'Practice behavioral and recruiting conversations, not technical interviews.'],
+  ['profile', 'LinkedIn & personal brand', 'A profile and story that make it easy to understand your work.'],
+  ['folder', 'Portfolio help', "A focused set of work samples that show how you think and what you've done."],
 ]
+
+function HomeRoute() {
+  const { hash } = useLocation()
+  return hash === '#how-it-works' ? <Navigate to="/book" replace /> : <Home />
+}
 
 function Home() {
   const home = useRef(null)
@@ -213,14 +206,17 @@ function Home() {
         <h2 data-reveal="">Who this is for</h2>
         <div className="audiences">
           <div data-reveal="">
+            <CoachingIcon name="soccer" />
             <h3>Student athletes</h3>
             <p>Getting ready for life after sport.</p>
           </div>
           <div data-reveal="">
+            <CoachingIcon name="graduation" />
             <h3>College students</h3>
             <p>Going after internships and first offers.</p>
           </div>
           <div data-reveal="">
+            <CoachingIcon name="briefcase" />
             <h3>Early career</h3>
             <p>Professionals looking for their next step.</p>
           </div>
@@ -229,8 +225,9 @@ function Home() {
       <section className="band" aria-labelledby="help-title">
         <h2 id="help-title" data-reveal="">How I can help</h2>
         <div className="cards">
-          {services.map(([title, description]) => (
+          {services.map(([icon, title, description]) => (
             <div className="card" key={title} data-reveal="">
+              <CoachingIcon name={icon} />
               <h3>{title}</h3>
               <p>{description}</p>
             </div>
@@ -250,26 +247,6 @@ function Home() {
             <Photo name="headshot" alt="Portrait of Alejandro Suarez" width={798} height={800} loading="lazy" />
           </div>
         </div>
-      </section>
-      <section className="band" id="how-it-works" tabIndex={-1} aria-labelledby="how-it-works-title">
-        <h2 id="how-it-works-title" data-reveal="">How it works</h2>
-        <ol className="steps" role="list">
-          <li data-reveal="">
-            <span className="step-number" aria-hidden="true">01</span>
-            <h3>Book an intro chat</h3>
-            <p>Click “Book an intro chat,” sign in with an email link, and fill out a short form with your LinkedIn URL.</p>
-          </li>
-          <li data-reveal="">
-            <span className="step-number" aria-hidden="true">02</span>
-            <h3>Review</h3>
-            <p>Alejandro reviews your request and reaches out on LinkedIn with a calendar link.</p>
-          </li>
-          <li data-reveal="">
-            <span className="step-number" aria-hidden="true">03</span>
-            <h3>Intro chat</h3>
-            <p>You talk through your goals and leave with a plan for what's next.</p>
-          </li>
-        </ol>
       </section>
       <section className="closing">
         <h2 data-reveal="">Ready to talk about what's next?</h2>
@@ -308,10 +285,11 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Home />} />
+        <Route index element={<HomeRoute />} />
         <Route path="about" element={<About />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="book" element={<Book />} />
+        <Route path="how-it-works" element={<Navigate to="/book" replace />} />
         <Route path="auth/callback" element={<AuthCallback />} />
         <Route path="*" element={<NotFound />} />
       </Route>

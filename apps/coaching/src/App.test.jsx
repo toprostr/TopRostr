@@ -43,13 +43,16 @@ it('links every booking control to the booking page', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Book an intro chat' })).toBeInTheDocument()
 })
 
-it('links to and focuses the home section from another route', () => {
-  renderRoute('/about')
-  const nav = screen.getByRole('navigation', { name: 'Primary' })
-  const link = within(nav).getByRole('link', { name: 'How it works' })
-  expect(link).toHaveAttribute('href', '/#how-it-works')
-  fireEvent.click(link)
-  expect(screen.getByRole('region', { name: 'How it works' })).toHaveFocus()
+it.each(['/how-it-works', '/#how-it-works'])('redirects %s to the booking page', (path) => {
+  renderRoute(path)
+  expect(screen.getByRole('heading', { level: 1, name: 'Book an intro chat' })).toBeInTheDocument()
+  expect(document.title).toBe('Book an intro chat | AS Career Coaching')
+})
+
+it('shows only About and booking in the primary navigation', () => {
+  renderRoute('/')
+  const nav = within(screen.getByRole('navigation', { name: 'Primary' }))
+  expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['About', 'Book an intro chat'])
 })
 
 it('shows the footer copy and navigation', () => {
@@ -59,7 +62,7 @@ it('shows the footer copy and navigation', () => {
   expect(footer.getByText('© 2026 AS')).toBeInTheDocument()
   expect(footer.getByRole('link', { name: 'AS home' })).toHaveAttribute('href', '/')
   expect(footer.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about')
-  expect(footer.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/#how-it-works')
+  expect(footer.queryByRole('link', { name: 'How it works' })).not.toBeInTheDocument()
   expect(footer.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
 })
 
@@ -69,18 +72,41 @@ it('opens the mobile menu and restores focus when dismissed with Escape', () => 
   expect(button).toHaveAttribute('aria-expanded', 'false')
   fireEvent.click(button)
   expect(button).toHaveAttribute('aria-expanded', 'true')
-  fireEvent.keyDown(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'About' }), { key: 'Escape' })
+  const nav = within(screen.getByRole('navigation', { name: 'Primary' }))
+  expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['About', 'Book an intro chat'])
+  fireEvent.keyDown(nav.getByRole('link', { name: 'About' }), { key: 'Escape' })
   expect(button).toHaveAttribute('aria-expanded', 'false')
   expect(button).toHaveFocus()
 })
 
 const founderNote = "I played D1 soccer at Monmouth, then went through internship and new-grad recruiting myself. Since then, I've been helping others make the same jump."
 
+it('renders a decorative icon above each audience and service heading', () => {
+  renderRoute('/')
+  for (const name of [
+    'Student athletes',
+    'College students',
+    'Early career',
+    'New grad & internship planning',
+    'Resume review',
+    'Interview prep (non-technical)',
+    'LinkedIn & personal brand',
+    'Portfolio help',
+  ]) {
+    const heading = screen.getByRole('heading', { level: 3, name })
+    const icon = heading.previousElementSibling
+    expect(icon).toHaveAttribute('aria-hidden', 'true')
+    expect(icon.tagName).toBe('svg')
+    expect(icon.querySelector('path')).toHaveAttribute('d')
+    expect(heading.parentElement).toHaveAttribute('data-reveal')
+  }
+})
+
 it('renders the home sections with the approved copy and logos in order', () => {
   renderRoute('/')
   const main = within(screen.getByRole('main'))
   expect(main.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
-    'Who this is for', 'How I can help', 'A note from Alejandro', 'How it works',
+    'Who this is for', 'How I can help', 'A note from Alejandro',
     "Ready to talk about what's next?",
   ])
   for (const copy of [
@@ -116,12 +142,6 @@ it('renders the home sections with the approved copy and logos in order', () => 
     'Capital One', 'Chase', 'Mastercard', 'Truist', 'Bristol Myers Squibb', 'Church & Dwight',
     "L'Oréal", 'Estée Lauder', 'Michael Kors', "Macy's", 'Tangle Teezer',
   ])
-  const steps = within(main.getByRole('region', { name: 'How it works' }))
-  expect(steps.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent))
-    .toEqual(['Book an intro chat', 'Review', 'Intro chat'])
-  expect(steps.getByText(/sign in with an email link.*LinkedIn URL/)).toBeInTheDocument()
-  expect(steps.getByText(/reaches out on LinkedIn with a calendar link/)).toBeInTheDocument()
-  expect(steps.getByText(/leave with a plan for what's next/)).toBeInTheDocument()
 })
 
 it('renders both photos in the homepage founder section', () => {
