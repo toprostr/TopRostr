@@ -19,10 +19,12 @@ vi.mock('./Turnstile.jsx', () => ({
 const session = { access_token: 'session-token', user: { email: 'person@example.com' } }
 const auth = { getSession: vi.fn(), signInWithOtp: vi.fn(), exchangeCodeForSession: vi.fn() }
 const request = vi.fn()
+const va = vi.fn()
 
 beforeEach(() => {
   vi.resetAllMocks()
   vi.stubGlobal('fetch', request)
+  vi.stubGlobal('va', va)
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
   bookingConfig.mockReturnValue({ supabase: { auth }, siteKey: 'widget-site' })
   auth.getSession.mockResolvedValue({ data: { session } })
@@ -200,7 +202,9 @@ it('trims submitted fields, ignores repeat submits, and confirms success', async
     full_name: 'Ada Jones', linkedin_url: 'https://www.linkedin.com/in/ada', goal: 'Find my next role.',
     school: 'Monmouth', sport: 'Soccer', grad_year: '2026', consent: true, turnstileToken: 'widget-token',
   })
+  expect(va).not.toHaveBeenCalled()
   await act(async () => complete(response(201, { ok: true })))
+  expect(va.mock.calls).toEqual([['event', { name: 'intro_chat' }]])
   expect(screen.getByRole('status')).toHaveTextContent("Thanks! I'll reach out to you on LinkedIn.")
 })
 
@@ -214,6 +218,7 @@ it.each([
   request.mockResolvedValue(response(502, { error }))
   send()
   expect(await screen.findByRole('alert')).toHaveTextContent(message)
+  expect(va).not.toHaveBeenCalled()
 })
 
 it('links a server validation error to its field', async () => {
@@ -244,5 +249,6 @@ it.each([
   auth.getSession.mockResolvedValue(authResult)
   send()
   expect(await screen.findByRole('alert')).toHaveTextContent(message)
+  expect(va).not.toHaveBeenCalled()
   expect(request).not.toHaveBeenCalled()
 })

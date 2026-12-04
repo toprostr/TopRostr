@@ -1,4 +1,6 @@
 import Book, { AuthCallback } from './Book.jsx'
+import { trackBookingClick } from './analytics.js'
+import { updatePageHead } from './seo.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 
@@ -10,8 +12,13 @@ function Wordmark() {
   )
 }
 
-function BookLink({ onClick }) {
-  return <Link to="/book" className="book-link" onClick={onClick}>Book an intro chat</Link>
+function BookLink({ location, onClick }) {
+  function handleClick() {
+    trackBookingClick(location)
+    onClick?.()
+  }
+
+  return <Link to="/book" className="book-link" onClick={handleClick}>Book an intro chat</Link>
 }
 
 function SiteLinks({ onClick }) {
@@ -40,8 +47,12 @@ function Header() {
     }
   }
 
+  function handleBlur(event) {
+    if (expanded && !event.currentTarget.contains(event.relatedTarget)) closeMenu()
+  }
+
   return (
-    <header className="container site-header" onKeyDown={handleKeyDown}>
+    <header className="container site-header" onKeyDown={handleKeyDown} onBlur={handleBlur}>
       <Wordmark />
       <button
         type="button"
@@ -55,7 +66,7 @@ function Header() {
       </button>
       <nav id="primary-nav" className="primary-nav" aria-label="Primary" data-open={expanded}>
         <SiteLinks onClick={closeMenu} />
-        <BookLink onClick={closeMenu} />
+        <BookLink location="header" onClick={closeMenu} />
       </nav>
     </header>
   )
@@ -83,21 +94,36 @@ function Footer() {
 
 function Layout() {
   const location = useLocation()
+  const previousLocation = useRef(location)
+  const main = useRef(null)
 
   useEffect(() => {
+    updatePageHead(location.pathname, import.meta.env.VITE_SITE_URL)
+  }, [location.pathname])
+
+  useEffect(() => {
+    const navigated = previousLocation.current !== location
+    previousLocation.current = location
     if (location.pathname === '/' && location.hash === '#how-it-works') {
       const section = document.getElementById('how-it-works')
       section?.focus({ preventScroll: true })
       section?.scrollIntoView?.()
-    } else {
+    } else if (navigated) {
+      main.current.focus({ preventScroll: true })
       document.documentElement.scrollTo?.(0, 0)
     }
   }, [location])
 
+  function skipToContent(event) {
+    event.preventDefault()
+    main.current.focus()
+  }
+
   return (
     <>
+      <a className="skip-link" href="#main-content" onClick={skipToContent}>Skip to content</a>
       <Header />
-      <main>
+      <main id="main-content" ref={main} tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />
@@ -117,24 +143,24 @@ function NotFound() {
 const founderNote = "I played D1 soccer at Monmouth, then went through internship and new-grad recruiting myself. Since then, I've been helping others make the same jump."
 
 const logos = [
-  ['capital-one.svg', 'Capital One'],
-  ['chase.svg', 'Chase'],
-  ['mastercard-2019.svg', 'Mastercard', 'circles'],
-  ['truist.svg', 'Truist'],
-  ['bristol-myers-squibb.svg', 'Bristol Myers Squibb', 'wide'],
-  ['church-dwight.svg', 'Church & Dwight', 'seal'],
-  ['loreal.svg', "L'Oréal"],
-  ['estee-lauder-wordmark.png', 'Estée Lauder', 'estee'],
-  ['michael-kors.svg', 'Michael Kors'],
-  ['macys.svg', "Macy's"],
-  ['tangle-teezer.svg', 'Tangle Teezer', 'stacked'],
+  ['capital-one.svg', 418, 150, 'Capital One'],
+  ['chase.svg', 299, 56, 'Chase'],
+  ['mastercard-2019.svg', 1000, 618, 'Mastercard', 'circles'],
+  ['truist.svg', 250, 58, 'Truist'],
+  ['bristol-myers-squibb.svg', 820, 132, 'Bristol Myers Squibb', 'wide'],
+  ['church-dwight.svg', 56, 56, 'Church & Dwight', 'seal'],
+  ['loreal.svg', 800, 145, "L'Oréal"],
+  ['estee-lauder-wordmark.png', 498, 84, 'Estée Lauder', 'estee'],
+  ['michael-kors.svg', 577, 63, 'Michael Kors'],
+  ['macys.svg', 36, 10, "Macy's"],
+  ['tangle-teezer.svg', 114, 34, 'Tangle Teezer', 'stacked'],
 ]
 
-function Photo({ name, alt, width, height, loading }) {
+function Photo({ name, alt, width, height, loading, fetchPriority }) {
   return (
     <picture>
       <source srcSet={`/photos/${name}.webp`} type="image/webp" />
-      <img src={`/photos/${name}.jpg`} alt={alt} width={width} height={height} loading={loading} />
+      <img src={`/photos/${name}.jpg`} alt={alt} width={width} height={height} loading={loading} fetchPriority={fetchPriority} />
     </picture>
   )
 }
@@ -146,13 +172,13 @@ function Home() {
         <div>
           <h1>Your career,<br />{' '}with a plan.</h1>
           <p className="hero-subtitle">1:1 career coaching for anyone serious about what's next.</p>
-          <BookLink />
+          <BookLink location="hero" />
         </div>
         <div className="hero-logos">
           <p id="logo-label" className="logo-label">Offers &amp; Interviews</p>
           <ul className="logos" role="list" aria-labelledby="logo-label">
-            {logos.map(([file, name, size]) => (
-              <li key={file}><img src={`/logos/${file}`} alt={name} className={size} /></li>
+            {logos.map(([file, width, height, name, size]) => (
+              <li key={file}><img src={`/logos/${file}`} alt={name} width={width} height={height} className={size} loading="lazy" /></li>
             ))}
           </ul>
         </div>
@@ -219,7 +245,7 @@ function Home() {
       </section>
       <section className="closing">
         <h2>Ready to talk about what's next?</h2>
-        <BookLink />
+        <BookLink location="closing" />
       </section>
     </>
   )
@@ -232,9 +258,9 @@ function About() {
         <h1>About</h1>
         <p>{founderNote}</p>
         <p className="signature">Alejandro Suarez</p>
-        <BookLink />
+        <BookLink location="about" />
       </div>
-      <Photo name="action-monmouth" alt="Alejandro Suarez with a soccer ball in a Monmouth kit" width={960} height={2079} />
+      <Photo name="action-monmouth" alt="Alejandro Suarez with a soccer ball in a Monmouth kit" width={960} height={2079} fetchPriority="high" />
     </section>
   )
 }
