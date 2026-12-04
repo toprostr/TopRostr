@@ -1,3 +1,4 @@
+import Book, { AuthCallback } from './Book.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 
@@ -101,15 +102,6 @@ function Layout() {
       </main>
       <Footer />
     </>
-  )
-}
-
-function Placeholder({ title }) {
-  return (
-    <section className="container simple-page">
-      <h1>{title}</h1>
-      <p>Coming soon.</p>
-    </section>
   )
 }
 
@@ -265,7 +257,8 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
         <Route path="privacy" element={<Privacy />} />
-        <Route path="book" element={<Placeholder title="Book an intro chat" />} />
+        <Route path="book" element={<Book />} />
+        <Route path="auth/callback" element={<AuthCallback />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

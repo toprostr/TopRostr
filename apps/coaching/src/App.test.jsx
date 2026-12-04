@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import App from './App.jsx'
+
+vi.mock('./supabase.js', () => ({ bookingConfig: () => null }))
 
 function renderRoute(path) {
   render(
@@ -20,7 +22,7 @@ it.each([
   renderRoute(path)
   expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument()
   if (path === '/book') {
-    expect(screen.getByText('Coming soon.')).toBeInTheDocument()
+    expect(screen.getByText(/form isn't open yet/)).toBeInTheDocument()
   }
   if (path === '/missing') {
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
