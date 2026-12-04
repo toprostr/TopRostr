@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+@theme {
+  --color-white: #FFFFFF;
+  --color-soft: #F4F5F7;
+  --color-navy: #1B2A41;
+  --color-charcoal: #1F2328;
+  --color-gold: #C9A44C;
+  --color-muted: #6B7178;
+  --color-line: #E3E5E8;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+}
+
+:root {
+  --page-gutter: clamp(24px, 5.56vw, 80px);
+  --header-height: 94px;
+  font-family: var(--font-sans);
+  color: var(--color-charcoal);
+  background: var(--color-white);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+main {
+  flex: 1;
+}
+
+h1, h2 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--color-navy);
+}
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 4px;
+}
+
+.container {
+  inline-size: min(100% - 2 * var(--page-gutter), 1280px);
+  max-inline-size: none;
+  margin-inline: auto;
+}
+
+.site-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 56px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  color: var(--color-navy);
+  font: 600 28px / 1 var(--font-serif);
+  letter-spacing: -0.03em;
+}
+
+.wordmark-dot {
+  width: 8px;
+  height: 8px;
+  margin-bottom: 3px;
+  border-radius: 50%;
+  background: var(--color-gold);
+}
+
+.primary-nav, .site-footer nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: 15px;
+}
+
+nav a:hover, .simple-page a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.book-link {
+  display: inline-block;
+  padding: 14px 22px;
+  border: 1px solid var(--color-navy);
+  border-radius: 8px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.primary-nav .book-link {
+  padding: 11px 18px;
+  font-size: 14px;
+}
+
+.book-link:hover {
+  background: var(--color-charcoal);
+}
+
+.menu-button {
+  display: none;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 0.95fr 1.18fr;
+  gap: 24px;
+  align-items: center;
+  min-height: calc(100svh - var(--header-height));
+  padding-block: 56px 80px;
+}
+
+.hero h1 {
+  margin-bottom: 28px;
+  font-size: clamp(44px, 5vw, 68px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.hero p {
+  max-width: 460px;
+  margin-bottom: 36px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.how-it-works {
+  padding: 88px var(--page-gutter);
+  background: var(--color-soft);
+  text-align: center;
+}
+
+.how-it-works h2 {
+  font-size: clamp(32px, 4vw, 40px);
+}
+
+.simple-page {
+  padding-block: 64px 88px;
+}
+
+.simple-page h1 {
+  margin-bottom: 24px;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px 40px;
+  padding-block: 36px 40px;
+}
+
+.site-footer .wordmark {
+  font-size: 20px;
+}
+
+.site-footer .wordmark-dot {
+  width: 6px;
+  height: 6px;
+  margin-bottom: 2px;
+}
+
+.footer-legal {
+  margin-top: 6px;
+}
+
+.site-footer nav {
+  gap: 24px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --header-height: 70px;
+  }
+
+  .site-header {
+    padding-top: 24px;
+  }
+
+  .menu-button {
+    display: inline-block;
+    padding: 10px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    color: var(--color-navy);
+    cursor: pointer;
+  }
+
+  .primary-nav {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 8px);
+    inset-inline: 0;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-white);
+  }
+
+  .primary-nav[data-open="true"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .primary-nav a {
+    padding: 10px;
+  }
+
+  .primary-nav .book-link {
+    align-self: flex-start;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-content {
+    flex-direction: column;
+  }
+}
