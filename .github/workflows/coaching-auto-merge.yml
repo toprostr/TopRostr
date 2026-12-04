@@ -1,0 +1,109 @@
+name: Coaching Auto-Merge
+
+# Squash-merge same-repository feature/coaching-* PRs into develop only
+# when coaching-ci passes on the head commit and that commit has a current
+# approval with no outstanding change requests. Main stays manual.
+# Runs when a review is submitted or dismissed, and after the coaching-ci
+# job in coaching-ci.yml finishes.
+# GitHub blocks authors from approving their own PRs. If all bots share
+# an account, approval must come from another account (e.g. A-Suarez)
+# or a bot with a separate identity.
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+  workflow_call:
+    inputs:
+      pr-number:
+        description: Pull request number to evaluate
+        type: number
+        required: true
+
+permissions: {}
+
+jobs:
+  merge:
+    name: Evaluate PR #${{ github.event_name == 'pull_request_review' && github.event.pull_request.number || inputs.pr-number }}
+    concurrency:
+      group: coaching-auto-merge-${{ github.event_name == 'pull_request_review' && github.event.pull_request.number || inputs.pr-number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+
+    steps:
+      - name: Check CI and reviews, then squash-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event_name == 'pull_request_review' && github.event.pull_request.number || inputs.pr-number }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Expected a positive integer PR number." >&2
+            exit 1
+          fi
+
+          pr_path="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          pr=$(gh api "$pr_path")
+          if ! jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .state == "open" and .draft == false and .base.ref == "develop"
+            and (.head.ref | startswith("feature/coaching-"))
+            and .head.repo.full_name == $repo
+          ' <<< "$pr" >/dev/null; then
+            echo "PR #$PR_NUMBER is outside the auto-merge scope."
+            exit 0
+          fi
+          head_sha=$(jq -er '.head.sha' <<< "$pr")
+
+          checks=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$head_sha/check-runs?check_name=coaching-ci&per_page=100")
+          if ! jq -es --arg sha "$head_sha" '
+            [.[].check_runs[] | select(.name == "coaching-ci" and .head_sha == $sha
+                                      and .app.slug == "github-actions")]
+            | max_by(.id)
+            | .status == "completed" and .conclusion == "success"
+          ' <<< "$checks" >/dev/null; then
+            echo "PR #$PR_NUMBER is waiting for a successful coaching-ci check on its head commit."
+            exit 0
+          fi
+
+          reviews=$(gh api --paginate "$pr_path/reviews?per_page=100")
+          # Comments and pending reviews leave previous decisions in effect.
+          # Approvals must match the head commit. Change requests remain
+          # outstanding until superseded or dismissed.
+          if ! jq -es --arg sha "$head_sha" '
+            (add // [])
+            | map(select(.user.id != null and .submitted_at != null
+                         and .state != "COMMENTED" and .state != "PENDING"))
+            | group_by(.user.id)
+            | map(max_by([.submitted_at, .id]))
+            | any(.state == "APPROVED" and .commit_id == $sha)
+              and all(.state != "CHANGES_REQUESTED")
+          ' <<< "$reviews" >/dev/null; then
+            echo "PR #$PR_NUMBER needs a current approval and no outstanding change requests."
+            exit 0
+          fi
+
+          # Re-read scope before the merge. The API also checks the head SHA
+          # atomically, so an intervening push cannot merge unreviewed code.
+          pr=$(gh api "$pr_path")
+          if ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$head_sha" '
+            .state == "open" and .draft == false and .base.ref == "develop"
+            and (.head.ref | startswith("feature/coaching-"))
+            and .head.repo.full_name == $repo and .head.sha == $sha
+            and .mergeable != false
+          ' <<< "$pr" >/dev/null; then
+            echo "PR #$PR_NUMBER changed or is not mergeable."
+            exit 0
+          fi
+
+          if result=$(gh api -X PUT "$pr_path/merge" -f merge_method=squash -f sha="$head_sha" 2>&1); then
+            jq -e '.merged == true' <<< "$result" >/dev/null
+            echo "Squash-merged PR #$PR_NUMBER into develop."
+          elif [[ "$result" == *'(HTTP 405)'* || "${result,,}" == *'already merged'* ]]; then
+            echo "PR #$PR_NUMBER was already merged or GitHub declined the merge."
+          else
+            echo "GitHub API failed to merge PR #$PR_NUMBER." >&2
+            exit 1
+          fi
