@@ -31,9 +31,9 @@ export function siteOrigin(value) {
     const url = new URL(value)
     if (url.protocol === 'https:' || url.protocol === 'http:') return url.origin
   } catch {
-    // A deployment origin is optional.
+    // A missing or invalid override falls back to the production origin.
   }
-  return ''
+  return 'https://toprostr.com'
 }
 
 export function pageHead(pathname, siteUrl) {
@@ -60,7 +60,7 @@ export function pageHead(pathname, siteUrl) {
   ]
 
   if (path === '/auth/callback') tags.push({ name: 'robots', content: 'noindex' })
-  if (origin && listed) {
+  if (listed) {
     const url = `${origin}${path}`
     tags.push({ rel: 'canonical', href: url }, { property: 'og:url', content: url })
   }

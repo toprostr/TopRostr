@@ -123,12 +123,12 @@ it('renders the founder story and action photo on About', () => {
   expect(main.getByRole('link', { name: 'Book an intro chat' })).toHaveAttribute('href', '/book')
 })
 
-it('renders the privacy copy and deletion contact placeholder', () => {
+it('renders the privacy copy and deletion contact link', () => {
   renderRoute('/privacy')
   expect(screen.getByRole('heading', { level: 1, name: 'Privacy' })).toBeInTheDocument()
   expect(screen.getByText(/name, email, LinkedIn URL, and notes/)).toBeInTheDocument()
   expect(screen.getByText(/only to review.*never sold or shared for marketing/)).toBeInTheDocument()
-  expect(screen.getByText(/\[TODO: contact email\]/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'toprostr@gmail.com' })).toHaveAttribute('href', 'mailto:toprostr@gmail.com')
 })
 
 it('closes the mobile menu after navigating', () => {
@@ -179,13 +179,14 @@ it('updates metadata and moves focus to main on client navigation', () => {
   }
 })
 
-it('omits canonical and share URLs without a configured origin', () => {
+it('uses the production origin for canonical and share URLs by default', () => {
   vi.stubEnv('VITE_SITE_URL', undefined)
   try {
     renderRoute('/about')
-    expect(document.querySelector('link[rel="canonical"]')).toBeNull()
-    expect(document.querySelector('meta[property="og:url"]')).toBeNull()
-    expect(document.querySelector('meta[property="og:image"]').content).toBe('/og-image.png')
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://toprostr.com/about')
+    expect(document.querySelector('meta[property="og:url"]').content).toBe('https://toprostr.com/about')
+    expect(document.querySelector('meta[property="og:image"]').content).toBe('https://toprostr.com/og-image.png')
+    expect(document.querySelector('meta[name="twitter:image"]').content).toBe('https://toprostr.com/og-image.png')
   } finally {
     vi.unstubAllEnvs()
   }
