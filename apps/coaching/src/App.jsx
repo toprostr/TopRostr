@@ -238,14 +238,17 @@ function Home() {
         </div>
         <p className="job-board-note" data-reveal="">Job board: internships and early-career programs, coming soon.</p>
       </section>
-      <section className="band soft">
-        <div className="founder" data-reveal="">
-          <div>
-            <h2>A note from Alejandro</h2>
+      <section className="band soft" aria-labelledby="founder-title">
+        <div className="founder">
+          <div data-reveal="">
+            <h2 id="founder-title">A note from Alejandro</h2>
             <p>{founderNote}</p>
             <p className="signature">Alejandro Suarez</p>
           </div>
-          <Photo name="headshot" alt="Portrait of Alejandro Suarez" width={798} height={800} loading="lazy" />
+          <div className="founder-photos" data-reveal="">
+            <Photo name="action-monmouth" alt="Alejandro Suarez with a soccer ball in a Monmouth kit" width={960} height={2079} loading="lazy" />
+            <Photo name="headshot" alt="Portrait of Alejandro Suarez" width={798} height={800} loading="lazy" />
+          </div>
         </div>
       </section>
       <section className="band" id="how-it-works" tabIndex={-1} aria-labelledby="how-it-works-title">

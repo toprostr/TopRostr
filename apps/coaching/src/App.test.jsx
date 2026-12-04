@@ -116,17 +116,26 @@ it('renders the home sections with the approved copy and logos in order', () => 
     'Capital One', 'Chase', 'Mastercard', 'Truist', 'Bristol Myers Squibb', 'Church & Dwight',
     "L'Oréal", 'Estée Lauder', 'Michael Kors', "Macy's", 'Tangle Teezer',
   ])
-  const portrait = main.getByRole('img', { name: 'Portrait of Alejandro Suarez' })
-  expect(portrait).toHaveAttribute('loading', 'lazy')
-  expect(portrait).toHaveAttribute('src', '/photos/headshot.jpg')
-  expect(portrait.previousElementSibling).toHaveAttribute('srcset', '/photos/headshot.webp')
-
   const steps = within(main.getByRole('region', { name: 'How it works' }))
   expect(steps.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent))
     .toEqual(['Book an intro chat', 'Review', 'Intro chat'])
   expect(steps.getByText(/sign in with an email link.*LinkedIn URL/)).toBeInTheDocument()
   expect(steps.getByText(/reaches out on LinkedIn with a calendar link/)).toBeInTheDocument()
   expect(steps.getByText(/leave with a plan for what's next/)).toBeInTheDocument()
+})
+
+it('renders both photos in the homepage founder section', () => {
+  renderRoute('/')
+  const founder = within(screen.getByRole('region', { name: 'A note from Alejandro' }))
+  const action = founder.getByRole('img', { name: 'Alejandro Suarez with a soccer ball in a Monmouth kit' })
+  const portrait = founder.getByRole('img', { name: 'Portrait of Alejandro Suarez' })
+  expect(founder.getAllByRole('img')).toEqual([action, portrait])
+
+  for (const [photo, name] of [[action, 'action-monmouth'], [portrait, 'headshot']]) {
+    expect(photo).toHaveAttribute('loading', 'lazy')
+    expect(photo).toHaveAttribute('src', `/photos/${name}.jpg`)
+    expect(photo.previousElementSibling).toHaveAttribute('srcset', `/photos/${name}.webp`)
+  }
 })
 
 it('renders the founder story and action photo on About', () => {

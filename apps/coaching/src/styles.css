@@ -300,10 +300,15 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a {
 }
 
 .founder {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
   align-items: center;
   gap: 72px;
   max-width: 1040px;
+}
+
+.founder h2 {
+  margin-bottom: 24px;
+  text-align: left;
 }
 
 .founder p, .about-copy p {
@@ -326,17 +331,50 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a {
   margin-top: 24px;
 }
 
-.founder img, .about img {
+.about img {
   width: 100%;
   height: auto;
   border-radius: 6px;
   object-fit: cover;
 }
 
-.founder img {
-  max-width: 300px;
-  aspect-ratio: 5 / 6;
-  object-position: center 15%;
+.founder-photos {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 360px, max(240px, calc(100svh - 240px)));
+  padding-bottom: 16px;
+}
+
+.founder-photos picture {
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.founder-photos picture:first-child {
+  width: 86%;
+  aspect-ratio: 4 / 5;
+}
+
+.founder-photos picture:last-child {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 35%;
+  aspect-ratio: 1;
+  border: 3px solid var(--color-white);
+  box-shadow: 0 6px 18px rgb(27 42 65 / 0.18);
+}
+
+.founder-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.founder-photos picture:first-child img {
+  object-position: center 25%;
 }
 
 .steps li {
@@ -578,8 +616,8 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a {
     padding: 24px;
   }
 
-  .founder h2 {
-    text-align: left;
+  .founder-photos {
+    width: min(100%, 310px);
   }
 
   .steps li {
@@ -709,6 +747,12 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a {
 
   .hero [data-reveal]:nth-child(2) { --reveal-delay: 55ms; }
   .hero [data-reveal]:nth-child(3) { --reveal-delay: 110ms; }
+
+  .founder-photos { --reveal-delay: 65ms; }
+
+  .founder-photos[data-reveal="pending"]:not(:focus-within) {
+    transform: translateY(10px);
+  }
 
   :is(.audiences, .cards, .steps) > :nth-child(2) { --reveal-delay: 55ms; }
   :is(.audiences, .cards, .steps) > :nth-child(3) { --reveal-delay: 110ms; }
