@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest'
 import { track } from '@vercel/analytics'
 import { sanitizeAnalyticsEvent } from './analytics.js'
 import App from './App.jsx'
+import { BOOKING_FORM_URL } from './bookingForm.js'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 vi.mock('./supabase.js', () => ({ bookingConfig: () => null }))
@@ -24,29 +25,46 @@ it.each([
 ])('renders the heading for %s', (path, name) => {
   renderRoute(path)
   expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument()
-  if (path === '/book') {
-    expect(screen.getByText(/form isn't open yet/)).toBeInTheDocument()
-  }
   if (path === '/missing') {
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
   }
 })
 
-it('links every booking control to the booking page', () => {
-  renderRoute('/')
+it('uses the published form URL', () => {
+  expect(BOOKING_FORM_URL).toBe('https://forms.gle/yfzDHNuouXQDHByR9')
+})
+
+it.each([
+  ['/', 3],
+  ['/about', 2],
+  ['/book', 2],
+])('opens the form in a new tab from every booking link on %s', (path, count) => {
+  renderRoute(path)
   const links = screen.getAllByRole('link', { name: 'Book an intro chat' })
-  expect(links).toHaveLength(3)
+  expect(links).toHaveLength(count)
   for (const link of links) {
-    expect(link).toHaveAttribute('href', '/book')
+    expect(link).toHaveAttribute('href', BOOKING_FORM_URL)
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(link).toHaveClass('book-link')
   }
-  fireEvent.click(links[1])
-  expect(screen.getByRole('heading', { level: 1, name: 'Book an intro chat' })).toBeInTheDocument()
+})
+
+it('shows the booking instructions and form link on the booking page', () => {
+  renderRoute('/book')
+  const main = within(screen.getByRole('main'))
+  expect(main.getByRole('heading', { level: 1, name: 'Book an intro chat' })).toBeInTheDocument()
+  expect(main.getByText("Share a few details and I'll reach out to you on LinkedIn.")).toBeInTheDocument()
+  expect(main.getByRole('link', { name: 'Book an intro chat' })).toHaveAttribute('href', BOOKING_FORM_URL)
+  expect(main.queryByText(/form isn't open yet|sign-in link/i)).not.toBeInTheDocument()
+  expect(main.queryByLabelText('Email')).not.toBeInTheDocument()
 })
 
 it.each(['/how-it-works', '/#how-it-works'])('redirects %s to the booking page', (path) => {
   renderRoute(path)
   expect(screen.getByRole('heading', { level: 1, name: 'Book an intro chat' })).toBeInTheDocument()
   expect(document.title).toBe('Book an intro chat | AS Career Coaching')
+  expect(new URL(document.querySelector('link[rel="canonical"]').href).pathname).toBe('/book')
 })
 
 it('shows only About and booking in the primary navigation', () => {
@@ -165,7 +183,6 @@ it('renders the founder story and action photo on About', () => {
   const photo = main.getByRole('img', { name: /Alejandro Suarez.*Monmouth kit/ })
   expect(photo).toHaveAttribute('src', '/photos/action-monmouth.jpg')
   expect(photo.previousElementSibling).toHaveAttribute('srcset', '/photos/action-monmouth.webp')
-  expect(main.getByRole('link', { name: 'Book an intro chat' })).toHaveAttribute('href', '/book')
 })
 
 it('renders the privacy copy and deletion contact link', () => {
@@ -183,6 +200,23 @@ it('closes the mobile menu after navigating', () => {
   fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'About' }))
   expect(button).toHaveAttribute('aria-expanded', 'false')
   expect(screen.getByRole('heading', { name: 'About', level: 1 })).toBeInTheDocument()
+})
+
+it('closes the mobile menu when the booking link is clicked and keeps Home open', () => {
+  renderRoute('/')
+  const button = screen.getByRole('button', { name: 'Menu' })
+  fireEvent.click(button)
+  const nav = within(screen.getByRole('navigation', { name: 'Primary' }))
+  fireEvent.click(nav.getByRole('link', { name: 'Book an intro chat' }))
+  expect(button).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByRole('heading', { name: /your career,\s*with a plan\./i, level: 1 })).toBeInTheDocument()
+})
+
+it('keeps Home open when the hero booking link is clicked', () => {
+  renderRoute('/')
+  const [heroBooking] = within(screen.getByRole('main')).getAllByRole('link', { name: 'Book an intro chat' })
+  fireEvent.click(heroBooking)
+  expect(screen.getByRole('heading', { name: /your career,\s*with a plan\./i, level: 1 })).toBeInTheDocument()
 })
 
 it.each([
@@ -251,6 +285,7 @@ it.each([
   ['/', 1, 'hero'],
   ['/', 2, 'closing'],
   ['/about', 1, 'about'],
+  ['/book', 1, 'book'],
 ])('tracks the booking link on %s at index %s by location only', (path, index, location) => {
   track.mockClear()
   renderRoute(path)

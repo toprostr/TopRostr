@@ -1,4 +1,5 @@
-import Book, { AuthCallback } from './Book.jsx'
+import { AuthCallback } from './Book.jsx'
+import { BOOKING_FORM_URL } from './bookingForm.js'
 import CoachingIcon from './CoachingIcon.jsx'
 import { trackBookingClick } from './analytics.js'
 import { useReveal } from './useReveal.js'
@@ -20,7 +21,18 @@ function BookLink({ location, onClick, reveal }) {
     onClick?.()
   }
 
-  return <Link to="/book" className="book-link" onClick={handleClick} data-reveal={reveal}>Book an intro chat</Link>
+  return (
+    <a
+      href={BOOKING_FORM_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="book-link"
+      onClick={handleClick}
+      data-reveal={reveal}
+    >
+      Book an intro chat
+    </a>
+  )
 }
 
 function Header() {
@@ -270,6 +282,16 @@ function About() {
   )
 }
 
+function BookingPage() {
+  return (
+    <section className="container simple-page">
+      <h1>Book an intro chat</h1>
+      <p>Share a few details and I'll reach out to you on LinkedIn.</p>
+      <BookLink location="book" />
+    </section>
+  )
+}
+
 function Privacy() {
   return (
     <section className="container simple-page privacy">
@@ -288,7 +310,7 @@ export default function App() {
         <Route index element={<HomeRoute />} />
         <Route path="about" element={<About />} />
         <Route path="privacy" element={<Privacy />} />
-        <Route path="book" element={<Book />} />
+        <Route path="book" element={<BookingPage />} />
         <Route path="how-it-works" element={<Navigate to="/book" replace />} />
         <Route path="auth/callback" element={<AuthCallback />} />
         <Route path="*" element={<NotFound />} />

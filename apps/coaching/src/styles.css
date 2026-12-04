@@ -117,7 +117,7 @@ h1, h2, h3 {
   font-size: 15px;
 }
 
-nav a:hover, .primary-nav a:focus-visible, .simple-page a {
+nav a:hover, .primary-nav a:focus-visible, .simple-page a:not(.book-link) {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -476,7 +476,7 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a {
   transform: translateY(-8.7%);
 }
 
-.privacy p {
+.simple-page p {
   max-width: 62ch;
   margin-bottom: 16px;
   line-height: 1.55;
