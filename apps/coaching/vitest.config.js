@@ -9,11 +9,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'text-summary'],
-      all: true,
-      include: ['src/**/*.{js,jsx}'],
-      exclude: ['src/**/*.test.{js,jsx}', 'src/test/**'],
+      include: ['src/**/*.{js,jsx}', 'api/**/*.js'],
+      exclude: ['**/*.test.{js,jsx}', 'src/test/**'],
       thresholds: {
         lines: 80,
+        statements: 80,
+        functions: 80,
+        branches: 80,
       },
     },
   },

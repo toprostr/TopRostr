@@ -528,3 +528,84 @@ nav a:hover, .simple-page a {
     flex-direction: column;
   }
 }
+
+.book-page {
+  max-inline-size: 620px;
+}
+
+.book-form, .book-field {
+  display: grid;
+  gap: 8px;
+}
+
+.book-form {
+  gap: 16px;
+  margin-block-start: 24px;
+}
+
+.book-form label {
+  font-weight: 600;
+}
+
+.book-form input:not([type="checkbox"]), .book-form textarea {
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-muted);
+  border-radius: 4px;
+  font: inherit;
+}
+
+.book-form textarea {
+  min-block-size: 100px;
+  resize: vertical;
+}
+
+.book-form :is(input, textarea, [role="group"]):focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 3px;
+}
+
+.book-form input[readonly] {
+  background: var(--color-soft);
+}
+
+.book-email {
+  margin-block-start: 8px;
+}
+
+.book-consent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.book-consent input {
+  appearance: auto;
+  accent-color: var(--color-navy);
+}
+
+.book-error {
+  margin: 0;
+  color: #9e2323;
+}
+
+.book-form [aria-invalid="true"] {
+  border-color: #9e2323;
+}
+
+.book-form .book-link {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.book-form .book-link:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.book-retry {
+  text-decoration: underline;
+  cursor: pointer;
+}
