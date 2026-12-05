@@ -273,7 +273,7 @@ function About() {
   return (
     <section className="container about">
       <div className="about-copy">
-        <h1>Why TopRostr</h1>
+        <h1>Why TopRostr?</h1>
         <p>Most students are never shown how internship and new-grad recruiting actually works, and athletes have it hardest, since they're juggling practice, travel and class while everyone else is networking and prepping. TopRostr gives you a game plan: when to start, what to focus on, and how to stand out, in any industry.</p>
         <p>The approach is built with athletes in mind, but it works for anyone. I'm building a small rostr of people who are serious about what's next. If that's you, I'd like to hear your story.</p>
         <p className="signature">Alejandro Suarez</p>
