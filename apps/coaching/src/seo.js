@@ -7,7 +7,7 @@ export const pages = {
   },
   '/about': {
     title: 'About | TopRostr',
-    description: 'Meet Alejandro Suarez, the founder of TopRostr, who helps others navigate early-career recruiting.',
+    description: 'A game plan for internship and new-grad recruiting, built with student athletes in mind.',
   },
   '/book': {
     title: 'Book an intro chat | TopRostr',

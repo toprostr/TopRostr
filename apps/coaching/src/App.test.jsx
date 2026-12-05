@@ -23,7 +23,7 @@ function renderRoute(path) {
 
 it.each([
   ['/', heroTitle],
-  ['/about', 'About'],
+  ['/about', 'Why TopRostr'],
   ['/book', 'Book an intro chat'],
   ['/missing', 'Page not found'],
 ])('renders the heading for %s', (path, name) => {
@@ -120,9 +120,9 @@ const founderNote = "I played D1 soccer at Monmouth, then went through internshi
 it('renders a decorative icon above each audience and service heading', () => {
   renderRoute('/')
   for (const name of [
-    'Student athletes',
-    'College students',
-    'Early career',
+    'Student athletes.',
+    'College students.',
+    'Early career.',
     'New grad & internship planning',
     'Resume review',
     'Interview prep (non-technical)',
@@ -196,10 +196,16 @@ it('renders both photos in the homepage founder section', () => {
   }
 })
 
-it('renders the founder story and action photo on About', () => {
+it('renders the approved About copy, booking link, and action photo', () => {
   renderRoute('/about')
-  expect(screen.getByText(founderNote)).toBeInTheDocument()
   const main = within(screen.getByRole('main'))
+  expect(main.getByRole('heading', { name: 'Why TopRostr', level: 1 })).toBeInTheDocument()
+  expect(main.getAllByRole('paragraph').map((paragraph) => paragraph.textContent)).toEqual([
+    "Most students are never shown how internship and new-grad recruiting actually works, and athletes have it hardest, since they're juggling practice, travel and class while everyone else is networking and prepping. TopRostr gives you a game plan: when to start, what to focus on, and how to stand out, in any industry.",
+    "The approach is built with athletes in mind, but it works for anyone. I'm building a small rostr of people who are serious about what's next. If that's you, I'd like to hear your story.",
+    'Alejandro Suarez',
+  ])
+  expect(main.getByRole('link', { name: 'Book an intro chat' })).toHaveAttribute('href', BOOKING_FORM_URL)
   const photo = main.getByRole('img', { name: /Alejandro Suarez.*Monmouth kit/ })
   expect(photo).toHaveAttribute('src', '/photos/action-monmouth.jpg')
   expect(photo.previousElementSibling).toHaveAttribute('srcset', '/photos/action-monmouth.webp')
@@ -219,7 +225,7 @@ it('closes the mobile menu after navigating', () => {
   fireEvent.click(button)
   fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'About' }))
   expect(button).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.getByRole('heading', { name: 'About', level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Why TopRostr', level: 1 })).toBeInTheDocument()
 })
 
 it('closes the mobile menu when the booking link is clicked and keeps Home open', () => {
@@ -241,7 +247,7 @@ it('keeps Home open when the hero booking link is clicked', () => {
 
 it.each([
   ['/', 'TopRostr | Career chats with Alejandro Suarez', heroSubtitle],
-  ['/about', 'About | TopRostr', /meet alejandro suarez/i],
+  ['/about', 'About | TopRostr', 'A game plan for internship and new-grad recruiting, built with student athletes in mind.'],
   ['/book', 'Book an intro chat | TopRostr', /request an intro chat/i],
   ['/privacy', 'Privacy | TopRostr', /uses the information you share/i],
   ['/auth/callback', 'Sign in | TopRostr', /continue signing in/i],

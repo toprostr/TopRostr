@@ -219,17 +219,17 @@ function Home() {
         <div className="audiences">
           <div data-reveal="">
             <CoachingIcon name="soccer" />
-            <h3>Student athletes</h3>
+            <h3>Student athletes.</h3>
             <p>Getting ready for life after sport.</p>
           </div>
           <div data-reveal="">
             <CoachingIcon name="graduation" />
-            <h3>College students</h3>
+            <h3>College students.</h3>
             <p>Going after internships and first offers.</p>
           </div>
           <div data-reveal="">
             <CoachingIcon name="briefcase" />
-            <h3>Early career</h3>
+            <h3>Early career.</h3>
             <p>Professionals looking for their next step.</p>
           </div>
         </div>
@@ -273,8 +273,9 @@ function About() {
   return (
     <section className="container about">
       <div className="about-copy">
-        <h1>About</h1>
-        <p>{founderNote}</p>
+        <h1>Why TopRostr</h1>
+        <p>Most students are never shown how internship and new-grad recruiting actually works, and athletes have it hardest, since they're juggling practice, travel and class while everyone else is networking and prepping. TopRostr gives you a game plan: when to start, what to focus on, and how to stand out, in any industry.</p>
+        <p>The approach is built with athletes in mind, but it works for anyone. I'm building a small rostr of people who are serious about what's next. If that's you, I'd like to hear your story.</p>
         <p className="signature">Alejandro Suarez</p>
         <BookLink location="about" />
       </div>
