@@ -453,6 +453,10 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a:not(.book-link) {
   font-size: 20px;
 }
 
+.about-copy p + p:not(.signature) {
+  margin-top: 16px;
+}
+
 .about-copy .signature {
   margin-block: 28px 36px;
 }
