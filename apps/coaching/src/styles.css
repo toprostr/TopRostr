@@ -207,9 +207,6 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a:not(.book-link) {
   height: 56px;
 }
 
-.logos li:nth-child(6) { grid-column: span 2; }
-.logos li:nth-child(n+8) { grid-column: span 4; }
-
 .logos img {
   height: 30px;
   width: auto;
@@ -220,7 +217,7 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a:not(.book-link) {
 }
 
 .logos .seal { height: 56px; max-width: min(100%, 56px); opacity: 0.86; }
-.logos .stacked { height: 34px; }
+.logos .wordmark { height: 25px; }
 .logos .wide { height: 28px; }
 .logos .estee { height: 32px; opacity: 0.88; }
 .logos .circles { height: 34px; max-width: min(100%, 56px); }
@@ -453,6 +450,10 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a:not(.book-link) {
   font-size: 20px;
 }
 
+.about-copy p + p:not(.signature) {
+  margin-top: 16px;
+}
+
 .about-copy .signature {
   margin-block: 28px 36px;
 }
@@ -618,7 +619,7 @@ nav a:hover, .primary-nav a:focus-visible, .simple-page a:not(.book-link) {
     gap: 12px;
   }
 
-  .logos li:nth-child(n) {
+  .logos li {
     grid-column: span 1;
   }
 

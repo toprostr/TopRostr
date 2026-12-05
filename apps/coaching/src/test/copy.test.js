@@ -9,7 +9,6 @@ const appRoot = fileURLToPath(new URL('../../', import.meta.url))
 const blockedCopy = new RegExp([
   String.raw`\b${'fr' + 'ee'}\b`,
   String.raw`\b${'ap' + 'ply'}\b`,
-  'jp' + 'morgan',
   String.raw`\b${'ba' + 'nk'}(?:s|ing)?\b`,
   'the' + 'infatuation',
 ].join('|'), 'i')
@@ -39,7 +38,6 @@ it('allows TopRostr, its privacy email, and its production domain', () => {
 it.each([
   'FR' + 'EE',
   'AP' + 'PLY',
-  'JP' + 'MorganChase',
   'Ba' + 'nk',
   'ba' + 'nks',
   'ba' + 'nking',
@@ -49,8 +47,8 @@ it.each([
 })
 
 it.each([
-  'Capital One', 'Chase', 'Mastercard', 'Truist', 'Bristol Myers Squibb', 'Church & Dwight',
-  "L'Oréal", 'Estée Lauder', 'Michael Kors', "Macy's", 'Tangle Teezer',
+  'Capital One', 'JPMorganChase', 'Mastercard', 'Truist', 'Bristol Myers Squibb', 'Church & Dwight',
+  "L'Oréal", 'Estée Lauder', 'Michael Kors', "Macy's", 'KPMG', 'Nomura',
   'em' + 'ba' + 'nkment', 'care' + 'fr' + 'ee', 're' + 'ap' + 'ply',
 ])('allows %s', (sample) => {
   expect(sample).not.toMatch(blockedCopy)

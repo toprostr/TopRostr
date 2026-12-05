@@ -159,7 +159,7 @@ const founderNote = "I played D1 soccer at Monmouth, then went through internshi
 
 const logos = [
   ['capital-one.svg', 418, 150, 'Capital One'],
-  ['chase.svg', 299, 56, 'Chase'],
+  ['jpmorganchase.svg', 1000, 142, 'JPMorganChase', 'wordmark'],
   ['mastercard-2019.svg', 1000, 618, 'Mastercard', 'circles'],
   ['truist.svg', 250, 58, 'Truist'],
   ['bristol-myers-squibb.svg', 820, 132, 'Bristol Myers Squibb', 'wide'],
@@ -168,7 +168,8 @@ const logos = [
   ['estee-lauder-wordmark.png', 498, 84, 'Estée Lauder', 'estee'],
   ['michael-kors.svg', 577, 63, 'Michael Kors'],
   ['macys.svg', 36, 10, "Macy's"],
-  ['tangle-teezer.svg', 114, 34, 'Tangle Teezer', 'stacked'],
+  ['kpmg.svg', 81, 32, 'KPMG'],
+  ['nomura.svg', 498, 86, 'Nomura', 'wordmark'],
 ]
 
 function Photo({ name, alt, width, height, loading, fetchPriority }) {
@@ -215,27 +216,27 @@ function Home() {
         </div>
       </section>
       <section className="band soft">
-        <h2 data-reveal="">Who this is for</h2>
+        <h2 data-reveal="">Who is this for?</h2>
         <div className="audiences">
           <div data-reveal="">
             <CoachingIcon name="soccer" />
-            <h3>Student athletes</h3>
+            <h3>Student athletes.</h3>
             <p>Getting ready for life after sport.</p>
           </div>
           <div data-reveal="">
             <CoachingIcon name="graduation" />
-            <h3>College students</h3>
+            <h3>College students.</h3>
             <p>Going after internships and first offers.</p>
           </div>
           <div data-reveal="">
             <CoachingIcon name="briefcase" />
-            <h3>Early career</h3>
+            <h3>Early career.</h3>
             <p>Professionals looking for their next step.</p>
           </div>
         </div>
       </section>
       <section className="band" aria-labelledby="help-title">
-        <h2 id="help-title" data-reveal="">How I can help</h2>
+        <h2 id="help-title" data-reveal="">How can I help?</h2>
         <div className="cards">
           {services.map(([icon, title, description]) => (
             <div className="card" key={title} data-reveal="">
@@ -273,8 +274,9 @@ function About() {
   return (
     <section className="container about">
       <div className="about-copy">
-        <h1>About</h1>
-        <p>{founderNote}</p>
+        <h1>Why TopRostr?</h1>
+        <p>Most students are never shown how internship and new-grad recruiting actually works, and athletes have it hardest, since they're juggling practice, travel and class while everyone else is networking and prepping. TopRostr gives you a game plan: when to start, what to focus on, and how to stand out, in any industry.</p>
+        <p>The approach is built with athletes in mind, but it works for anyone. I'm building a small rostr of people who are serious about what's next. If that's you, I'd like to hear your story.</p>
         <p className="signature">Alejandro Suarez</p>
         <BookLink location="about" />
       </div>
