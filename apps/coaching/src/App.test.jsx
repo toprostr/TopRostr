@@ -175,8 +175,8 @@ it('renders the home sections with the approved copy and logos in order', () => 
   }
   const logos = within(main.getByRole('list', { name: 'Offers & Interviews' })).getAllByRole('img')
   expect(logos.map(({ alt }) => alt)).toEqual([
-    'Capital One', 'Chase', 'Mastercard', 'Truist', 'Bristol Myers Squibb', 'Church & Dwight',
-    "L'Oréal", 'Estée Lauder', 'Michael Kors', "Macy's", 'Tangle Teezer',
+    'Capital One', 'JPMorganChase', 'Mastercard', 'Truist', 'Bristol Myers Squibb', 'Church & Dwight',
+    "L'Oréal", 'Estée Lauder', 'Michael Kors', "Macy's", 'KPMG', 'Nomura',
   ])
 })
 
