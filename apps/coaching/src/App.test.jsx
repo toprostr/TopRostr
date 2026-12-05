@@ -142,7 +142,7 @@ it('renders the home sections with the approved copy and logos in order', () => 
   renderRoute('/')
   const main = within(screen.getByRole('main'))
   expect(main.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
-    'Who this is for', 'How I can help', 'A note from Alejandro',
+    'Who is this for?', 'How can I help?', 'A note from Alejandro',
     "Ready to talk about what's next?",
   ])
   for (const copy of [
@@ -155,7 +155,7 @@ it('renders the home sections with the approved copy and logos in order', () => 
   ]) {
     expect(main.getByText(copy)).toBeInTheDocument()
   }
-  const help = within(main.getByRole('region', { name: 'How I can help' }))
+  const help = within(main.getByRole('region', { name: 'How can I help?' }))
   expect(help.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent)).toEqual([
     'New grad & internship planning',
     'Resume review',

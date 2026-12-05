@@ -215,7 +215,7 @@ function Home() {
         </div>
       </section>
       <section className="band soft">
-        <h2 data-reveal="">Who this is for</h2>
+        <h2 data-reveal="">Who is this for?</h2>
         <div className="audiences">
           <div data-reveal="">
             <CoachingIcon name="soccer" />
@@ -235,7 +235,7 @@ function Home() {
         </div>
       </section>
       <section className="band" aria-labelledby="help-title">
-        <h2 id="help-title" data-reveal="">How I can help</h2>
+        <h2 id="help-title" data-reveal="">How can I help?</h2>
         <div className="cards">
           {services.map(([icon, title, description]) => (
             <div className="card" key={title} data-reveal="">
