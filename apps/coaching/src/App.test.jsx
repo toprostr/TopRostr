@@ -23,7 +23,7 @@ function renderRoute(path) {
 
 it.each([
   ['/', heroTitle],
-  ['/about', 'Why TopRostr'],
+  ['/about', 'Why TopRostr?'],
   ['/book', 'Book an intro chat'],
   ['/missing', 'Page not found'],
 ])('renders the heading for %s', (path, name) => {
@@ -175,8 +175,8 @@ it('renders the home sections with the approved copy and logos in order', () => 
   }
   const logos = within(main.getByRole('list', { name: 'Offers & Interviews' })).getAllByRole('img')
   expect(logos.map(({ alt }) => alt)).toEqual([
-    'Capital One', 'Chase', 'Mastercard', 'Truist', 'Bristol Myers Squibb', 'Church & Dwight',
-    "L'Oréal", 'Estée Lauder', 'Michael Kors', "Macy's", 'Tangle Teezer',
+    'Capital One', 'JPMorganChase', 'Mastercard', 'Truist', 'Bristol Myers Squibb', 'Church & Dwight',
+    "L'Oréal", 'Estée Lauder', 'Michael Kors', "Macy's", 'KPMG', 'Nomura',
   ])
 })
 
@@ -199,7 +199,7 @@ it('renders both photos in the homepage founder section', () => {
 it('renders the approved About copy, booking link, and action photo', () => {
   renderRoute('/about')
   const main = within(screen.getByRole('main'))
-  expect(main.getByRole('heading', { name: 'Why TopRostr', level: 1 })).toBeInTheDocument()
+  expect(main.getByRole('heading', { name: 'Why TopRostr?', level: 1 })).toBeInTheDocument()
   expect(main.getAllByRole('paragraph').map((paragraph) => paragraph.textContent)).toEqual([
     "Most students are never shown how internship and new-grad recruiting actually works, and athletes have it hardest, since they're juggling practice, travel and class while everyone else is networking and prepping. TopRostr gives you a game plan: when to start, what to focus on, and how to stand out, in any industry.",
     "The approach is built with athletes in mind, but it works for anyone. I'm building a small rostr of people who are serious about what's next. If that's you, I'd like to hear your story.",
@@ -225,7 +225,7 @@ it('closes the mobile menu after navigating', () => {
   fireEvent.click(button)
   fireEvent.click(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'About' }))
   expect(button).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.getByRole('heading', { name: 'Why TopRostr', level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Why TopRostr?', level: 1 })).toBeInTheDocument()
 })
 
 it('closes the mobile menu when the booking link is clicked and keeps Home open', () => {
